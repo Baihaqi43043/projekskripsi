@@ -18,3 +18,4 @@ pillow>=10.0.0
 # Dashboard (app_prediksi_cuaca.py)
 fastapi>=0.110.0
 uvicorn>=0.29.0
+python-docx>=1.1.0  # docs/laporan/buat_ringkasan_docx.py
