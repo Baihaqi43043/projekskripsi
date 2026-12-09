@@ -1,0 +1,13 @@
+model,lipatan,max_depth,min_samples_leaf,max_features,class_weight,n_train,n_val,skor_val
+Model 3,utama,,1,sqrt,,150,20,0.735
+Model 3,uji 2019/2020,,1,sqrt,,50,20,0.6964
+Model 3,uji 2020/2021,,3,sqrt,,70,20,0.6326
+Model 3,uji 2021/2022,,1,0.5,,90,20,0.7979
+Model 3,uji 2022/2023,,3,sqrt,balanced_subsample,110,20,0.9259
+Model 3,uji 2023/2024,,1,0.5,,130,20,0.7214
+Model 4,utama,8.0,1,sqrt,balanced_subsample,130,20,0.7183
+Model 4,uji 2019/2020,,1,0.5,,30,20,0.6144
+Model 4,uji 2020/2021,,1,sqrt,balanced_subsample,50,20,0.6642
+Model 4,uji 2021/2022,,3,0.5,,70,20,0.7813
+Model 4,uji 2022/2023,,1,0.5,balanced_subsample,90,20,0.8351
+Model 4,uji 2023/2024,,1,sqrt,,110,20,0.7048

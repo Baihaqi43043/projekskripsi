@@ -1,0 +1,41 @@
+model,varietas,komoditas,precision,recall,f1,jumlah_sampel
+Mayoritas per kecamatan & jenis musim,Ciherang,Padi,0.8077,0.875,0.84,72
+Mayoritas per kecamatan & jenis musim,IR64,Padi,0.625,0.4167,0.5,12
+Mayoritas per kecamatan & jenis musim,Inpari-32,Padi,0.75,1.0,0.8571,9
+Mayoritas per kecamatan & jenis musim,Inpari-42,Padi,0.5,0.5,0.5,6
+Mayoritas per kecamatan & jenis musim,BISI-18,Jagung,0.6667,0.6667,0.6667,6
+Mayoritas per kecamatan & jenis musim,NK-212,Jagung,0.0,0.0,0.0,2
+Mayoritas per kecamatan & jenis musim,Pioneer P-27,Jagung,0.0,0.0,0.0,5
+Mayoritas per kecamatan & jenis musim,Anjasmoro,Kedelai,0.6667,0.6667,0.6667,6
+Mayoritas per kecamatan & jenis musim,Grobogan,Kedelai,0.0,0.0,0.0,0
+Mayoritas per kecamatan & jenis musim,Argomulyo,Kedelai,0.0,0.0,0.0,2
+Model 2 · LSTM Varietas,Ciherang,Padi,0.8,0.9444,0.8662,72
+Model 2 · LSTM Varietas,IR64,Padi,0.6667,0.5,0.5714,12
+Model 2 · LSTM Varietas,Inpari-32,Padi,0.75,1.0,0.8571,9
+Model 2 · LSTM Varietas,Inpari-42,Padi,0.5,0.1667,0.25,6
+Model 2 · LSTM Varietas,BISI-18,Jagung,0.6,0.5,0.5455,6
+Model 2 · LSTM Varietas,NK-212,Jagung,0.0,0.0,0.0,2
+Model 2 · LSTM Varietas,Pioneer P-27,Jagung,0.0,0.0,0.0,5
+Model 2 · LSTM Varietas,Anjasmoro,Kedelai,0.5714,0.6667,0.6154,6
+Model 2 · LSTM Varietas,Grobogan,Kedelai,0.0,0.0,0.0,0
+Model 2 · LSTM Varietas,Argomulyo,Kedelai,0.0,0.0,0.0,2
+Model 3 · Random Forest,Ciherang,Padi,0.8148,0.9167,0.8627,72
+Model 3 · Random Forest,IR64,Padi,0.5556,0.4167,0.4762,12
+Model 3 · Random Forest,Inpari-32,Padi,0.8182,1.0,0.9,9
+Model 3 · Random Forest,Inpari-42,Padi,0.5,0.1667,0.25,6
+Model 3 · Random Forest,BISI-18,Jagung,0.6667,0.6667,0.6667,6
+Model 3 · Random Forest,NK-212,Jagung,0.0,0.0,0.0,2
+Model 3 · Random Forest,Pioneer P-27,Jagung,0.0,0.0,0.0,5
+Model 3 · Random Forest,Anjasmoro,Kedelai,0.6667,0.6667,0.6667,6
+Model 3 · Random Forest,Grobogan,Kedelai,0.0,0.0,0.0,0
+Model 3 · Random Forest,Argomulyo,Kedelai,0.5,0.5,0.5,2
+Model 4 · Hybrid (2 parameter),Ciherang,Padi,0.8095,0.9444,0.8718,72
+Model 4 · Hybrid (2 parameter),IR64,Padi,0.5556,0.4167,0.4762,12
+Model 4 · Hybrid (2 parameter),Inpari-32,Padi,0.75,1.0,0.8571,9
+Model 4 · Hybrid (2 parameter),Inpari-42,Padi,1.0,0.1667,0.2857,6
+Model 4 · Hybrid (2 parameter),BISI-18,Jagung,0.5,0.3333,0.4,6
+Model 4 · Hybrid (2 parameter),NK-212,Jagung,0.0,0.0,0.0,2
+Model 4 · Hybrid (2 parameter),Pioneer P-27,Jagung,0.0,0.0,0.0,5
+Model 4 · Hybrid (2 parameter),Anjasmoro,Kedelai,0.5,0.6667,0.5714,6
+Model 4 · Hybrid (2 parameter),Grobogan,Kedelai,0.0,0.0,0.0,0
+Model 4 · Hybrid (2 parameter),Argomulyo,Kedelai,0.5,0.5,0.5,2

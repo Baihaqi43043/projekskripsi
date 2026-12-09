@@ -124,7 +124,7 @@ def field(run, instr):
 
 # ---------------------------------------------------------------- HTML -> Word
 class KeWord(HTMLParser):
-    BLOK = {"h1", "h2", "p", "li", "figcaption", "td", "th"}
+    BLOK = {"h1", "h2", "h3", "p", "li", "figcaption", "td", "th"}
 
     def __init__(self, doc):
         super().__init__()
@@ -146,7 +146,7 @@ class KeWord(HTMLParser):
 
     def fmt(self):
         f = {"b": self.dalam("b"), "i": self.dalam("i"), "mono": self.kelas("mono"), "u": self.kelas("u"),
-             "no": self.kelas("no")}
+             "no": self.kelas("no"), "sub": self.dalam("sub"), "sup": self.dalam("sup")}
         return f
 
     # --- parser
@@ -156,7 +156,13 @@ class KeWord(HTMLParser):
         if tag == "style":
             self.di_style = True
             return
+        if tag == "br" and self.di_blok is not None:
+            self.runs.append(("\n", self.fmt()))
+            return
         if tag in ("br", "meta", "link"):
+            return
+        if tag == "div" and "halaman-baru" in k:
+            self.doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
             return
         if tag == "img" and "data-fig" in a:
             self.gambar(int(a["data-fig"]))
@@ -205,14 +211,25 @@ class KeWord(HTMLParser):
     # --- keluaran
     def rapikan(self):
         r = [(t, f) for t, f in self.runs if t]
-        if r:
+        while r and r[0][0] == "\n":
+            r.pop(0)
+        if r and r[0][0] != "\n" and r[-1][0] != "\n":
             r[0] = (r[0][0].lstrip(), r[0][1])
             r[-1] = (r[-1][0].rstrip(), r[-1][1])
         return [(t, f) for t, f in r if t]
 
     def isi_runs(self, p, runs, ukuran=10.5, warna=INK, font=SANS, tebal=False, miring=False):
+        habis_baris = False
         for t, f in runs:
+            if t == "\n":
+                p.add_run().add_break()
+                habis_baris = True
+                continue
+            if habis_baris:
+                t, habis_baris = t.lstrip(), False
             run = p.add_run(t)
+            run.font.subscript = f.get("sub") or None
+            run.font.superscript = f.get("sup") or None
             run.font.name = MONO if f["mono"] else font
             run.font.size = Pt(ukuran * (0.88 if f["mono"] else 1) * (0.85 if f["u"] else 1))
             run.font.bold = tebal or f["b"] or None
@@ -236,6 +253,17 @@ class KeWord(HTMLParser):
         elif tag == "h2":
             p = doc.add_paragraph(style="Heading 1")
             self.isi_runs(p, runs, ukuran=14, font=SERIF)
+        elif tag == "h3":
+            p = doc.add_paragraph(style="Heading 2")
+            self.isi_runs(p, runs, ukuran=10.5, warna=ACCENT, tebal=True)
+        elif "rumus" in k:
+            p = doc.add_paragraph()
+            self.isi_runs(p, runs, ukuran=9, font=MONO)
+            shading(p._p, BOX)
+            batas_paragraf(p, left=(16, ACCENT, 8))
+            p.paragraph_format.left_indent = Cm(0.3)
+            p.paragraph_format.line_spacing = 1.5
+            p.paragraph_format.space_after = Pt(8)
         elif tag == "li":
             gaya = "List Number" if self.daftar and self.daftar[-1] == "ol" else "List Bullet"
             p = doc.add_paragraph(style=gaya)
@@ -280,6 +308,7 @@ class KeWord(HTMLParser):
     def buat_tabel(self, t):
         baris = t["baris"]
         kode = "kode" in t["kelas"]
+        kecil = "kecil" in t["kelas"]
         ncol = max(len(b["sel"]) for b in baris)
         tb = self.doc.add_table(rows=len(baris), cols=ncol)
         tb.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -296,7 +325,7 @@ class KeWord(HTMLParser):
                 if num:
                     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                     runs = [(x, dict(f, mono=not th)) for x, f in runs]
-                self.isi_runs(p, runs, ukuran=8 if th else (8 if kode else 9),
+                self.isi_runs(p, runs, ukuran=(7 if kecil else 8) if th else (8 if kode else (7.5 if kecil else 9)),
                               warna=INK2 if (th or (kode and j == 0)) else (MUTED if redup else INK),
                               tebal=th or sorot, miring=redup)
                 if kode and j == 1:
@@ -322,7 +351,7 @@ class KeWord(HTMLParser):
 
 
 # ---------------------------------------------------------------- dokumen
-def siapkan_dokumen():
+def siapkan_dokumen(judul: str = "Ringkasan hasil penelitian"):
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -338,6 +367,11 @@ def siapkan_dokumen():
     h.font.color.rgb = rgb(INK)
     h.paragraph_format.space_before, h.paragraph_format.space_after = Pt(16), Pt(6)
     h.paragraph_format.keep_with_next = True
+    h2 = doc.styles["Heading 2"]
+    h2.font.name, h2.font.size, h2.font.bold = SANS, Pt(10.5), True
+    h2.font.color.rgb = rgb(ACCENT)
+    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(10), Pt(4)
+    h2.paragraph_format.keep_with_next = True
     for nama in ("List Bullet", "List Number"):
         doc.styles[nama].font.name = SANS
         doc.styles[nama].font.size = Pt(10.5)
@@ -348,7 +382,7 @@ def siapkan_dokumen():
     sec.different_first_page_header_footer = True
     p = sec.footer.paragraphs[0]
     p.text = ""
-    r = p.add_run("Ringkasan hasil penelitian · Hybrid LSTM–RF · 10 kecamatan Aceh\t\t")
+    r = p.add_run(judul + " · Hybrid LSTM–RF · 10 kecamatan Aceh\t\t")
     r.font.size, r.font.color.rgb = Pt(8), rgb(MUTED)
     for instr, teks in (("PAGE", None), (None, " / "), ("NUMPAGES", None)):
         r = p.add_run(teks or "")
@@ -359,18 +393,24 @@ def siapkan_dokumen():
     return doc
 
 
-def main():
-    k = R.kumpulkan()
-    isi = R.html(k)
+def simpan(isi: str, out: Path, judul: str = "Ringkasan hasil penelitian") -> None:
     isi = isi[isi.index("<body>"):]
-    doc = siapkan_dokumen()
+    doc = siapkan_dokumen(judul)
     KeWord(doc).feed(isi)
-    # buang paragraf kosong pertama bawaan template
-    first = doc.paragraphs[0]
+    first = doc.paragraphs[0]   # buang paragraf kosong pertama bawaan template
     if not first.text and not first.runs:
         first._p.getparent().remove(first._p)
-    doc.save(OUT)
-    print(f"[OK] {OUT} ({OUT.stat().st_size // 1024} KB, {len(GAMBAR)} gambar)")
+    doc.save(out)
+    print(f"[OK] {out} ({out.stat().st_size // 1024} KB)")
+
+
+def main():
+    import lampiran_teknis as LT
+
+    k = R.kumpulkan()
+    simpan(R.html(k), OUT)
+    simpan(R.html(k, LT.bangun(k, LT.kumpulkan(), R, _png)), R.OUT_LENGKAP.with_suffix(".docx"),
+           "Laporan lengkap hasil penelitian")
 
 
 if __name__ == "__main__":

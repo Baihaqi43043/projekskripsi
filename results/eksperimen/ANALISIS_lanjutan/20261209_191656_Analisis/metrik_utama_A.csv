@@ -1,0 +1,12 @@
+"model (test utama: MT I 2024/2025 + MT II 2025, n=20)",accuracy,f1_macro,f1_weighted,top3_accuracy,komoditas_tepat
+Mayoritas global (selalu varietas terbanyak),0.7,0.1373,0.5765,0.8,0.85
+Mayoritas per kecamatan,0.8,0.3707,0.7833,1.0,0.9
+Mayoritas per kecamatan & jenis musim,0.85,0.6984,0.8722,1.0,0.95
+Model 3 · Random Forest,0.8,0.551,0.8,0.99,0.95
+Model 3 · Random Forest (sd antar seed),0.0,0.0,0.0,0.02,0.0
+Model 3 tanpa data cuaca,0.85,0.6984,0.8722,1.0,0.95
+Model 3 tanpa data cuaca (sd antar seed),0.0,0.0,0.0,0.0,0.0
+Batas atas (cuaca musim aktual),0.8,0.551,0.8,0.99,0.95
+Batas atas (cuaca musim aktual) (sd antar seed),0.0,0.0,0.0,0.02,0.0
+Model 2 · LSTM Varietas,0.77,0.4592,0.763,0.94,0.9
+Model 2 · LSTM Varietas (sd antar seed),0.051,0.1317,0.0499,0.049,0.0

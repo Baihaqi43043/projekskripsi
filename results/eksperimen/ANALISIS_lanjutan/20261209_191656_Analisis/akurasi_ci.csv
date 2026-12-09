@@ -1,0 +1,19 @@
+setting,model,n,akurasi,ci_bawah,ci_atas,akurasi_ensembel
+A,Mayoritas global (selalu varietas terbanyak),120,0.6,0.5083,0.6833,0.6
+A,Mayoritas per kecamatan,120,0.7,0.6167,0.7833,0.7
+A,Mayoritas per kecamatan & jenis musim,120,0.7333,0.6583,0.8083,0.7333
+A,Model 3 · Random Forest,120,0.7417,0.6633,0.8167,0.75
+A,Model 3 tanpa data cuaca,120,0.6833,0.6,0.7667,0.6833
+A,Batas atas (cuaca musim aktual),120,0.7667,0.6883,0.8383,0.7667
+A,Model 2 · LSTM Varietas,120,0.7217,0.6533,0.7883,0.7583
+B,Mayoritas global (selalu varietas terbanyak),120,0.6,0.5167,0.6833,0.6
+B,Mayoritas per kecamatan,120,0.675,0.5917,0.7583,0.675
+B,Mayoritas per kecamatan & jenis musim,120,0.7333,0.65,0.8083,0.7333
+B,Model 3 saja,120,0.7383,0.6583,0.8133,0.7333
+B,+11 klimatologi,120,0.7133,0.63,0.79,0.7083
+B,+11 LSTM,120,0.7083,0.63,0.785,0.7083
+B,+5 klimatologi,120,0.7483,0.6717,0.8217,0.75
+B,+5 LSTM,120,0.7283,0.65,0.805,0.7333
+B,+2 klimatologi,120,0.7517,0.6733,0.8267,0.75
+B,Model 4 · Hybrid (2 parameter),120,0.7483,0.6733,0.8217,0.75
+B,Batas atas (cuaca musim aktual),120,0.7533,0.6767,0.8267,0.7583

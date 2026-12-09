@@ -28,6 +28,7 @@ import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "laporan" / "Ringkasan_Hasil_Penelitian_10_Kecamatan.pdf"
+OUT_LENGKAP = ROOT / "docs" / "laporan" / "Laporan_Lengkap_Hasil_Penelitian_10_Kecamatan.pdf"
 DATA = ROOT / "data" / "raw" / "dummy_gabungan_10_kecamatan"
 BROWSER = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "google-chrome", "chromium"]
@@ -64,7 +65,7 @@ def svg(fig) -> str:
 
 
 def tabel(header: list[str], rows: list[list], num_from: int = 1, sorot: set[int] | None = None,
-          redup: set[int] | None = None, num_cols: set[int] | None = None) -> str:
+          redup: set[int] | None = None, num_cols: set[int] | None = None, kelas: str = "") -> str:
     def isnum(i):
         return i in num_cols if num_cols is not None else i >= num_from
     th = "".join(f'<th class="{"num" if isnum(i) else ""}">{h}</th>' for i, h in enumerate(header))
@@ -73,7 +74,7 @@ def tabel(header: list[str], rows: list[list], num_from: int = 1, sorot: set[int
         cls = "sorot" if sorot and r_i in sorot else ("redup" if redup and r_i in redup else "")
         body += f'<tr class="{cls}">' + "".join(
             f'<td class="{"num" if isnum(i) else ""}">{c}</td>' for i, c in enumerate(r)) + "</tr>"
-    return f"<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>"
+    return f'<table class="{kelas}"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
 
 
 # ---------------------------------------------------------------- data
@@ -96,7 +97,21 @@ def kumpulkan() -> dict:
         "e18u": terbaru("E18_hybrid_lstm_rf", "metrik_test_utama.csv"),
         "e18q": terbaru("E18_hybrid_lstm_rf", "kualitas_prakiraan_musim.csv"),
         "e17imp": terbaru("E17_rf_varietas", "importance_fitur.csv"),
+        "uji": _uji_beda(),
     }
+
+
+def _uji_beda():
+    f = sorted(glob.glob(str(ROOT / "results" / "eksperimen" / "ANALISIS_lanjutan" / "*" / "uji_beda.csv")))
+    return pd.read_csv(f[-1]) if f else None
+
+
+def p_uji(k, a, b):
+    u = k.get("uji")
+    if u is None:
+        return ""
+    r = u[(u["model_A"].str.startswith(a)) & (u["model_B"].str.startswith(b))]
+    return "" if r.empty else angka(r["p_permutasi"].iloc[0], 2)
 
 
 # ---------------------------------------------------------------- grafik
@@ -185,7 +200,8 @@ def grafik_akurasi(k) -> str:
 
 
 # ---------------------------------------------------------------- isi
-def html(k: dict) -> str:
+def html(k: dict, lampiran: str = "") -> str:
+    lengkap = bool(lampiran)
     e15, e16, e17, e18, e18u, q = k["e15"], k["e16"], k["e17"], k["e18"], k["e18u"], k["e18q"]
     kom = k["komoditas"]
     n_m = k["n_musim"]
@@ -257,12 +273,14 @@ def html(k: dict) -> str:
         commit = "-"
 
     css = (Path(__file__).parent / "ringkasan_pdf.css").read_text(encoding="utf-8")
+    css_lengkap = (' @page { @bottom-left { content: "Laporan lengkap hasil penelitian · Hybrid LSTM–RF · '
+                   '10 kecamatan Aceh"; } } @page :first { @bottom-left { content: none; } }')
     return f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=block" rel="stylesheet">
-<style>{css}</style></head><body>
+<style>{css}{css_lengkap if lengkap else ""}</style></head><body>
 
 <header class="cover">
-  <p class="kicker">Ringkasan hasil penelitian · prototipe</p>
+  <p class="kicker">{"Laporan lengkap hasil penelitian · Bagian I: ringkasan" if lengkap else "Ringkasan hasil penelitian · prototipe"}</p>
   <h1>Rekomendasi varietas tanaman pangan dengan Hybrid LSTM–Random Forest di sepuluh kecamatan Aceh</h1>
   <p class="meta">{tanggal} · data harian 2016–2025 · 4 model · commit <span class="mono">{commit}</span></p>
 </header>
@@ -300,7 +318,9 @@ def html(k: dict) -> str:
       sama memberi {pct(k2["accuracy"])}. Manfaatnya berasal dari informasi “musim seperti apa yang biasa terjadi”,
       belum dari kemampuan LSTM meramal.</li>
     <li><b>Implikasi.</b> Selisih antarmodel berada di kisaran 1–3 poin (1 poin ≈ 1 dari 120 sampel), belum dapat
-      diklaim berbeda nyata. Untuk menguji manfaat LSTM secara adil, label perlu diganti data lapangan atau dibuat
+      diklaim berbeda nyata: uji permutasi berpasangan memberi p = {p_uji(k, "Model 4", "Model 3 saja")} untuk Model 4
+      vs Model 3 dan p = {p_uji(k, "Model 4", "Mayoritas")} untuk Model 4 vs tebakan mayoritas (Lampiran G laporan
+      lengkap). Untuk menguji manfaat LSTM secara adil, label perlu diganti data lapangan atau dibuat
       lebih bergantung pada cuaca.</li>
   </ol>
 </section>
@@ -322,7 +342,8 @@ def html(k: dict) -> str:
   (BISI-18, NK-212, Pioneer P-27), dan kedelai (Anjasmoro, Grobogan, Argomulyo).</p>
 
   <p><b>Label (dummy).</b> Satu label untuk setiap kecamatan per musim tanam (MT I = Okt–Mar, MT II = Apr–Sep),
-  sehingga ada {n_m} kecamatan-musim. Label dipilih dua tahap dari skor kecocokan kontinu:</p>
+  sehingga ada {n_m} kecamatan-musim berlabel. Model memakai 190 di antaranya
+  (MT II 2016 – MT II 2025), karena musim pertama dan terakhir hanya terisi sebagian. Label dipilih dua tahap dari skor kecocokan kontinu:</p>
   <ul>
     <li><b>Komoditas</b> dipilih dari kecocokan air (hujan musim + irigasi padi 30 mm/bulan), suhu, pH, hara NPK,
       drainase, ketahanan hama, potensi hasil, dan <b>pola tanam setempat</b> = porsi luas panen 2024 per kabupaten
@@ -376,7 +397,8 @@ def html(k: dict) -> str:
   {tabel(["Model", "Akurasi", "F1 macro", "F1 weighted", "Top-3", "Komoditas"], rows_v, sorot={3}, redup={5})}
   <p class="cap">Tabel 3. Evaluasi berjalan 2020–2025 (120 kecamatan-musim). *Batas atas memakai cuaca aktual selama
   musim (bocor); hanya untuk diagnosis.</p>
-  <p>Data cuaca menaikkan RF dari {pct(rf_tc["accuracy"])} menjadi {pct(rf17["accuracy"])}; total kepentingan fitur
+  <p>Data cuaca menaikkan RF dari {pct(rf_tc["accuracy"])} menjadi {pct(rf17["accuracy"])} (p =
+  {p_uji(k, "Model 3 · Random Forest", "Model 3 tanpa")}, belum nyata pada α 5%); total kepentingan fitur
   cuaca {pct(imp_cuaca, 0)} dan tanah {pct(imp_tanah, 0)}. LSTM sedikit di bawah RF dan hasilnya lebih bervariasi
   antar-seed.</p>
 </section>
@@ -433,14 +455,16 @@ def html(k: dict) -> str:
   </ul>
 </section>
 
+{lampiran}
 <section class="lampiran">
-  <h2>Lampiran · Reproduksi</h2>
+  <h2>{'<span class="no">L</span>' if lengkap else 'Lampiran · '}Reproduksi</h2>
   <table class="kode"><tbody>
     <tr><td>Data cuaca</td><td class="mono">python -m pipelines.data.fetch_cuaca_multisumber; python -m pipelines.data.gabung_cuaca_multisumber</td></tr>
     <tr><td>Dataset gabungan</td><td class="mono">python -m pipelines.data.buat_data_gabungan_varietas</td></tr>
     <tr><td>Model 1–4</td><td class="mono">python run_all.py --hanya E15 E16 E17 E18</td></tr>
     <tr><td>Web demo</td><td class="mono">python -m pipelines.gabungan.buat_bundle_demo; python -m apps.app_demo_gabungan</td></tr>
-    <tr><td>Dokumen ini</td><td class="mono">python docs/laporan/buat_ringkasan_pdf.py</td></tr>
+    <tr><td>Analisis lampiran</td><td class="mono">python -m pipelines.gabungan.analisis_lanjutan</td></tr>
+    <tr><td>Dokumen ini</td><td class="mono">python docs/laporan/buat_ringkasan_pdf.py; python docs/laporan/buat_ringkasan_docx.py</td></tr>
   </tbody></table>
   <p><b>Nama model di laporan vs kode folder di repo</b> (kode hanya untuk menjalankan ulang, tidak berhubungan
   dengan eksperimen minggu lalu):</p>
@@ -456,7 +480,7 @@ def html(k: dict) -> str:
 </body></html>"""
 
 
-def cetak(isi: str) -> None:
+def cetak(isi: str, OUT: Path = OUT) -> None:
     exe = next((b for b in BROWSER if os.path.exists(b) or b.isalpha()), None)
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "ringkasan.html"
@@ -473,5 +497,13 @@ def cetak(isi: str) -> None:
     sys.exit(f"Chrome/Edge tidak ditemukan. HTML: simpan isi lalu cetak manual. ({exe})")
 
 
+def svg_lampiran(fig) -> str:
+    return svg(fig)
+
+
 if __name__ == "__main__":
-    cetak(html(kumpulkan()))
+    import lampiran_teknis as LT
+
+    k = kumpulkan()
+    cetak(html(k), OUT)
+    cetak(html(k, LT.bangun(k, LT.kumpulkan(), sys.modules[__name__], svg_lampiran)), OUT_LENGKAP)

@@ -1,0 +1,20 @@
+"model (evaluasi berjalan 2020-2025, n=120)",accuracy,f1_macro,f1_weighted,top3_accuracy,komoditas_tepat
+Mayoritas global (selalu varietas terbanyak),0.6,0.0833,0.45,0.775,0.825
+Mayoritas per kecamatan,0.675,0.2856,0.6251,0.9417,0.85
+Mayoritas per kecamatan & jenis musim,0.7333,0.4644,0.7169,0.9,0.8667
+Model 3 saja,0.7383,0.3551,0.6838,0.9133,0.8617
+Model 3 saja (sd antar seed),0.0085,0.0106,0.0086,0.0041,0.0041
++11 klimatologi,0.7133,0.3691,0.6813,0.9117,0.85
++11 klimatologi (sd antar seed),0.0041,0.0045,0.0035,0.0041,0.0053
++11 LSTM,0.7083,0.3225,0.6692,0.91,0.8483
++11 LSTM (sd antar seed),0.0075,0.0287,0.0064,0.0062,0.0097
++5 klimatologi,0.7483,0.4492,0.713,0.9117,0.865
++5 klimatologi (sd antar seed),0.0097,0.0142,0.0089,0.0041,0.0062
++5 LSTM,0.7283,0.3626,0.6774,0.9167,0.8567
++5 LSTM (sd antar seed),0.0113,0.0168,0.0107,0.0,0.0033
++2 klimatologi,0.7517,0.4199,0.7006,0.9133,0.875
++2 klimatologi (sd antar seed),0.0033,0.0128,0.0055,0.0041,0.0
+Model 4 · Hybrid (2 parameter),0.7483,0.4341,0.7067,0.9167,0.87
+Model 4 · Hybrid (2 parameter) (sd antar seed),0.0062,0.0164,0.0062,0.0,0.0085
+Batas atas (cuaca musim aktual),0.7533,0.3862,0.6972,0.9233,0.8733
+Batas atas (cuaca musim aktual) (sd antar seed),0.0067,0.0057,0.0062,0.0033,0.0033

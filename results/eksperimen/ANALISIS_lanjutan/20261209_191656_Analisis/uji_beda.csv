@@ -1,0 +1,10 @@
+setting,model_A,model_B,selisih,ci_bawah,ci_atas,p_permutasi,hanya_A_benar,hanya_B_benar,p_mcnemar
+A,Model 3 · Random Forest,Mayoritas per kecamatan & jenis musim,0.0083,-0.0483,0.065,0.8039,7,5,0.7744
+A,Model 2 · LSTM Varietas,Mayoritas per kecamatan & jenis musim,-0.0117,-0.0533,0.03,0.6456,6,3,0.5078
+A,Model 3 · Random Forest,Model 2 · LSTM Varietas,0.02,-0.0233,0.0617,0.4004,4,5,1.0
+A,Model 3 · Random Forest,Model 3 tanpa data cuaca,0.0583,-0.005,0.1267,0.0788,12,4,0.0768
+A,Batas atas (cuaca musim aktual),Model 3 · Random Forest,0.025,-0.0117,0.0667,0.2402,5,3,0.7266
+B,Model 4 · Hybrid (2 parameter),Model 3 saja,0.01,-0.02,0.0417,0.619,4,2,0.6875
+B,Model 4 · Hybrid (2 parameter),+2 klimatologi,-0.0033,-0.025,0.0183,0.8742,1,1,1.0
+B,Model 4 · Hybrid (2 parameter),Mayoritas per kecamatan & jenis musim,0.015,-0.0433,0.075,0.6737,8,6,0.7905
+B,Model 4 · Hybrid (2 parameter),+11 LSTM,0.04,0.005,0.0767,0.0372,6,1,0.125

@@ -59,6 +59,8 @@ LANGKAH = [
     ("E17", "RF prediksi varietas 10 kecamatan", SEMUA, "pipelines.gabungan.e17_rf_varietas", []),
     ("E18", "Hybrid prakiraan LSTM + RF 10 kecamatan", SEMUA, "pipelines.gabungan.e18_hybrid_lstm_rf", ["--ulang"]),
     ("DATA", "Model web demo E15-E18", SEMUA, "pipelines.gabungan.buat_bundle_demo", []),
+    ("ANALISIS", "Analisis lanjutan Model 2-4 (uji signifikansi, per varietas) untuk laporan lengkap", SEMUA,
+     "pipelines.gabungan.analisis_lanjutan", []),
 ]
 
 # nama folder di results/eksperimen/ untuk tiap kode
@@ -68,7 +70,7 @@ FOLDER = {
     "E10": "E10_rf_kecocokan_varietas", "E11": "E11_lstm_harian_untuk_rf", "E12": "E12_prediksi_hasil_umur",
     "E13": "E13_hasil_panen_cuaca_biasa", "E14": "E14_isi_informasi_lstm", "DATA": "_data",
     "E15": "E15_lstm_cuaca", "E16": "E16_lstm_varietas", "E17": "E17_rf_varietas",
-    "E18": "E18_hybrid_lstm_rf",
+    "E18": "E18_hybrid_lstm_rf", "ANALISIS": "ANALISIS_lanjutan",
 }
 
 

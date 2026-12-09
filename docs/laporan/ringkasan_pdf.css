@@ -50,3 +50,13 @@ th.num { font-family: inherit; font-size: 7.6pt; }
 .model4 { margin-bottom: 14pt; }
 .model4 h2 { margin-top: 0; }
 .model4 td:first-child { white-space: nowrap; }
+h3 { font: 600 10pt/1.3 "IBM Plex Sans", sans-serif; color: #2d5b3f; margin: 12pt 0 4pt; break-after: avoid; }
+.halaman-baru { break-before: page; }
+.bagian-lampiran { border-bottom: 1.5pt solid #1d2520; padding-bottom: 8pt; margin-bottom: 10pt; }
+.bagian-lampiran h1 { font-size: 20pt; margin-bottom: 6pt; }
+.bagian-lampiran p { color: #5b625c; margin: 0; }
+.rumus { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 8.4pt; background: #f4f1ea; padding: 7pt 10pt; border-left: 2pt solid #2d5b3f; line-height: 1.7; }
+table.kecil { font-size: 7.6pt; }
+table.kecil td, table.kecil th { padding: 2.6pt 3.5pt; }
+table.kecil .num { font-size: 7.4pt; }
+.utuh { break-inside: avoid; }

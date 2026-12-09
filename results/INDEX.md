@@ -23,6 +23,7 @@ Riwayat semua run (satu baris per run) ada di `experiment_history.csv`; ringkasa
 | `E16_lstm_varietas/` | `20261209_171416_LSTM_Varietas` | metrik test utama + evaluasi berjalan, akurasi per tahun, Top-3 | Aktif |
 | `E17_rf_varietas/` | `20261209_170858_RF_Varietas` | metrik + batas atas, importance, rekomendasi Top-3 | Aktif |
 | `E18_hybrid_lstm_rf/` | `20261209_180542_Hybrid_LSTM_RF` | kualitas prakiraan musim, metrik 9 varian (dasar/klim/LSTM: 11, 5, 2 parameter/batas atas), importance | Aktif |
+| `ANALISIS_lanjutan/` | `20261209_191656_Analisis` | prediksi per sampel Model 2-4, akurasi + CI bootstrap, uji beda (permutasi, McNemar), F1 per varietas, confusion matrix, parameter RF per lipatan (untuk laporan lengkap) | Aktif |
 | `cuaca_harian/` | – | prediksi Jan–Mar 2025 jalur Rahmat + grafik | Jalur B |
 
 Run baru otomatis masuk ke folder sesuai variabel lingkungan `EKSPERIMEN` (diatur oleh `run_all.py`);
