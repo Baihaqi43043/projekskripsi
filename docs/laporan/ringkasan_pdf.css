@@ -47,3 +47,6 @@ table.kode td.mono { font-size: 7.4pt; }
 th.num { font-family: inherit; font-size: 7.6pt; }
 .pokok + section { break-before: page; }
 .lampiran table { margin-bottom: 8pt; }
+.model4 { margin-bottom: 14pt; }
+.model4 h2 { margin-top: 0; }
+.model4 td:first-child { white-space: nowrap; }

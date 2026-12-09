@@ -5,28 +5,28 @@ const $ = (s, el = document) => el.querySelector(s);
 
 const TEKS = {
   cuaca: {
-    kicker: "E15 · LSTM prakiraan cuaca",
+    kicker: "Model 1 · LSTM Cuaca",
     judul: "Cuaca enam bulan ke depan, dari sembilan puluh hari terakhir",
     lead: "Model membaca cuaca harian 90 hari sebelum tanggal yang dipilih, lalu meramal enam periode 30 hari ke depan — kira-kira satu musim tanam. Ramalannya dibandingkan dengan klimatologi (rata-rata periode yang sama di tahun-tahun sebelumnya) dan dengan data aktual bila sudah ada.",
     langkah: ["<b>Masukan</b> — hujan, suhu rata-rata/maks/min, kelembaban, penyinaran; 90 hari", "<b>LSTM 128 → 64 → 32</b> — meramal selisih terhadap klimatologi", "<b>Keluaran</b> — 6 parameter × 6 periode 30 hari"],
   },
   lstm: {
-    kicker: "E16 · LSTM prediksi varietas",
+    kicker: "Model 2 · LSTM Varietas",
     judul: "Varietas untuk musim tanam berikutnya, dibaca dari urutan cuaca harian",
     lead: "Sebelum musim dimulai, LSTM membaca urutan cuaca harian 90 hari terakhir bersama kondisi tanah kecamatan, lalu memberi peluang untuk tiap varietas pada Tabel 3.7.",
     langkah: ["<b>Masukan</b> — 90 hari cuaca harian + 11 fitur tanah + jenis musim", "<b>LSTM 128 → 64 → 32</b> — langsung ke softmax 10 varietas", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
   },
   rf: {
-    kicker: "E17 · Random Forest",
+    kicker: "Model 3 · Random Forest",
     judul: "Varietas untuk musim tanam berikutnya, dari ringkasan cuaca dan tanah",
     lead: "Cuaca 90 hari sebelum musim diringkas menjadi angka-angka sederhana (rata-rata, sebaran, jumlah hujan, tiga periode 30 hari). Bersama data tanah, angka itu masuk ke 500 pohon keputusan yang memilih varietas.",
     langkah: ["<b>Masukan</b> — 44 ringkasan cuaca 90 hari + 11 fitur tanah + jenis musim", "<b>Random Forest</b> — 500 pohon, dipilih di data validasi", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
   },
   hybrid: {
-    kicker: "E18 · LSTM + Random Forest",
+    kicker: "Model 4 · Hybrid LSTM + RF",
     judul: "Ramalan cuaca musim dari LSTM, keputusan varietas oleh Random Forest",
-    lead: "LSTM (halaman 01) meramal kondisi musim yang akan datang. Ringkasan ramalannya ditambahkan ke masukan Random Forest (halaman 03). Ramalan dibuat seperti di dunia nyata: untuk setiap musim, LSTM hanya dilatih dengan data sebelum musim itu.",
-    langkah: ["<b>LSTM</b> — ramal hujan, suhu, kelembaban, penyinaran, dan turunnya hujan di akhir musim", "<b>Random Forest</b> — fitur halaman 03 + 2 atau 5 parameter ramalan", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
+    lead: "LSTM Cuaca (Model 1) meramal kondisi musim yang akan datang. Ringkasan ramalannya ditambahkan ke masukan Random Forest (Model 3). Ramalan dibuat seperti di dunia nyata: untuk setiap musim, LSTM hanya dilatih dengan data sebelum musim itu.",
+    langkah: ["<b>LSTM</b> — ramal hujan, suhu, kelembaban, penyinaran, dan turunnya hujan di akhir musim", "<b>Random Forest</b> — fitur Model 3 + 2 atau 5 parameter ramalan", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
   },
 };
 

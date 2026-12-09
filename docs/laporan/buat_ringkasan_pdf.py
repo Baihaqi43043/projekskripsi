@@ -1,4 +1,4 @@
-"""Membuat PDF ringkasan hasil penelitian jalur E (dataset gabungan 10 kecamatan, E15-E18).
+"""Membuat PDF ringkasan hasil penelitian 4 model (dataset gabungan 10 kecamatan; kode repo E15-E18).
 
 Semua angka dibaca dari results/eksperimen/ dan data/raw/dummy_gabungan_10_kecamatan/, sehingga PDF bisa dibuat
 ulang setelah eksperimen dijalankan ulang. HTML dicetak ke PDF dengan Chrome/Edge headless.
@@ -172,7 +172,7 @@ def grafik_akurasi(k) -> str:
         for v, kiri in ((min(vk, vl), True), (max(vk, vl), False)):
             ax.text(v + (-0.0012 if kiri else 0.0012), y, pct(v), ha="right" if kiri else "left", va="center",
                     fontsize=8, color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
-    ax.set_yticks([3, 2, 1, 0], ["RF tanpa prakiraan", "+ 11 parameter", "+ 5 parameter", "+ 2 parameter"])
+    ax.set_yticks([3, 2, 1, 0], ["Model 3 saja", "+ 11 parameter", "+ 5 parameter", "+ 2 parameter"])
     ax.set_ylim(-0.6, 4.1)
     ax.set_xlim(lo, hi)
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v * 100:.0f}%"))
@@ -229,16 +229,16 @@ def html(k: dict) -> str:
     rows_v = [
         baris_m("Mayoritas global (selalu Ciherang)", e18.loc["Mayoritas global (selalu varietas terbanyak)"]),
         baris_m("Mayoritas per kecamatan & jenis musim", tebak),
-        baris_m("E16 · LSTM varietas", lstm16),
-        baris_m("E17 · Random Forest", rf17),
-        baris_m("E17 · RF tanpa data cuaca", rf_tc),
+        baris_m("Model 2 · LSTM Varietas", lstm16),
+        baris_m("Model 3 · Random Forest", rf17),
+        baris_m("Model 3 tanpa data cuaca", rf_tc),
         baris_m("Batas atas · RF + cuaca musim aktual*", atas17),
     ]
     rows_h = [
-        baris_m("RF dasar (fitur E17)", rf_d),
+        baris_m("Model 3 saja (tanpa ramalan)", rf_d),
         baris_m("+ 11 parameter · klimatologi", k11), baris_m("+ 11 parameter · LSTM", h11),
         baris_m("+ 5 parameter · klimatologi", k5), baris_m("+ 5 parameter · LSTM", h5),
-        baris_m("+ 2 parameter · klimatologi", k2), baris_m("+ 2 parameter · LSTM (usulan)", h2),
+        baris_m("+ 2 parameter · klimatologi", k2), baris_m("+ 2 parameter · LSTM = Model 4 (usulan)", h2),
         baris_m("Batas atas · cuaca musim aktual*", atas),
     ]
     t = k["tanah"]
@@ -264,23 +264,36 @@ def html(k: dict) -> str:
 <header class="cover">
   <p class="kicker">Ringkasan hasil penelitian · prototipe</p>
   <h1>Rekomendasi varietas tanaman pangan dengan Hybrid LSTM–Random Forest di sepuluh kecamatan Aceh</h1>
-  <p class="meta">{tanggal} · data harian 2016–2025 · eksperimen E15–E18 · commit <span class="mono">{commit}</span></p>
+  <p class="meta">{tanggal} · data harian 2016–2025 · 4 model · commit <span class="mono">{commit}</span></p>
 </header>
+
+<section class="model4">
+  <h2>Empat model dalam penelitian ini</h2>
+  {tabel(["Model", "Tugas", "Masukan", "Keluaran"], [
+    ["<b>Model 1</b> · LSTM Cuaca", "Meramal cuaca 6 bulan ke depan", "Cuaca harian 90 hari terakhir",
+     "6 parameter cuaca per 30 hari"],
+    ["<b>Model 2</b> · LSTM Varietas", "Memilih varietas untuk satu kecamatan dan musim",
+     "Cuaca harian 90 hari sebelum musim, tanah, jenis musim", "Varietas terbaik (10 kelas)"],
+    ["<b>Model 3</b> · Random Forest", "Sama dengan Model 2", "Ringkasan cuaca 90 hari sebelum musim, tanah, jenis musim",
+     "Varietas terbaik (10 kelas)"],
+    ["<b>Model 4</b> · Hybrid LSTM + RF", "Sama dengan Model 2", "Masukan Model 3 + ramalan musim dari Model 1",
+     "Varietas terbaik (10 kelas)"]], num_cols=set())}
+</section>
 
 <section class="pokok">
   <h2>Temuan pokok</h2>
   <ol>
-    <li><b>Prakiraan cuaca (E15).</b> LSTM yang meramal enam periode 30 hari ke depan memberi hasil
+    <li><b>Model 1 · LSTM Cuaca.</b> LSTM yang meramal enam periode 30 hari ke depan memberi hasil
       <b>setara klimatologi</b> (rata-rata periode yang sama pada tahun-tahun sebelumnya): sedikit lebih baik untuk
       curah hujan, kelembaban, dan penyinaran; sedikit lebih buruk untuk suhu.</li>
-    <li><b>Prediksi varietas (E16, E17).</b> Random Forest mencapai akurasi <b>{pct(rf17["accuracy"])}</b> dan
-      Top-3 <b>{pct(rf17["top3_accuracy"])}</b>; LSTM {pct(lstm16["accuracy"])}. Tebakan tanpa model
+    <li><b>Model 2 dan 3 · Prediksi varietas.</b> Random Forest (Model 3) mencapai akurasi <b>{pct(rf17["accuracy"])}</b> dan
+      Top-3 <b>{pct(rf17["top3_accuracy"])}</b>; LSTM Varietas (Model 2) {pct(lstm16["accuracy"])}. Tebakan tanpa model
       “varietas yang biasa menang di kecamatan dan musim itu” sudah mencapai {pct(tebak["accuracy"])}: RF hanya sedikit
       di atasnya dan LSTM masih di bawahnya.</li>
     <li><b>Batas atas rendah.</b> Bahkan bila cuaca selama musim diketahui sempurna, RF hanya mencapai
       {pct(atas17["accuracy"])}. Label dummy ternyata lebih banyak ditentukan oleh kecamatan (tanah dan kebiasaan
       varietas) daripada oleh cuaca.</li>
-    <li><b>Hybrid LSTM + RF (E18).</b> Menambahkan 11 parameter ramalan justru menurunkan akurasi
+    <li><b>Model 4 · Hybrid LSTM + RF.</b> Menambahkan 11 parameter ramalan justru menurunkan akurasi
       ({pct(h11["accuracy"])}). Versi ringkas dua parameter (hujan per bulan dan turunnya hujan di akhir musim)
       mencapai <b>{pct(h2["accuracy"])}</b>, hampir menyamai batas atas pada pengaturan yang sama ({pct(atas["accuracy"])}),
       tetapi klimatologi dengan dua parameter yang
@@ -342,7 +355,7 @@ def html(k: dict) -> str:
 </section>
 
 <section>
-  <h2><span class="no">3</span>E15 · LSTM prakiraan cuaca</h2>
+  <h2><span class="no">3</span>Model 1 · LSTM Cuaca (prakiraan cuaca)</h2>
   <p>Masukan: cuaca harian 90 hari terakhir (6 parameter, sin/cos hari, kode kecamatan). Arsitektur proposal
   LSTM 128 → 64 → Dense 32, keluaran 6 periode × 30 hari × 6 parameter. Dua varian: <i>langsung</i> meramal nilai
   cuaca, dan <i>anomali</i> meramal selisih terhadap klimatologi. Varian anomali terpilih di data validasi. Diuji pada
@@ -355,9 +368,9 @@ def html(k: dict) -> str:
 </section>
 
 <section>
-  <h2><span class="no">4</span>E16 dan E17 · Prediksi varietas</h2>
-  <p><b>E16 LSTM</b> membaca urutan cuaca harian 90 hari sebelum musim (90 × 20 kolom: cuaca, tanah, jenis musim)
-  dengan arsitektur yang sama dan keluaran softmax 10 varietas. <b>E17 Random Forest</b> membaca 44 ringkasan cuaca
+  <h2><span class="no">4</span>Model 2 dan Model 3 · Prediksi varietas</h2>
+  <p><b>Model 2 · LSTM Varietas</b> membaca urutan cuaca harian 90 hari sebelum musim (90 × 20 kolom: cuaca, tanah, jenis musim)
+  dengan arsitektur yang sama dan keluaran softmax 10 varietas. <b>Model 3 · Random Forest</b> membaca 44 ringkasan cuaca
   90 hari (rata-rata, simpangan, minimum, maksimum, tiga periode 30 hari, jumlah dan hari hujan), 11 fitur tanah,
   dan jenis musim; hiperparameter dipilih di data validasi.</p>
   {tabel(["Model", "Akurasi", "F1 macro", "F1 weighted", "Top-3", "Komoditas"], rows_v, sorot={3}, redup={5})}
@@ -369,22 +382,22 @@ def html(k: dict) -> str:
 </section>
 
 <section>
-  <h2><span class="no">5</span>E18 · Hybrid: prakiraan LSTM sebagai masukan Random Forest</h2>
-  <p>Untuk setiap awal musim (Apr 2017 – Apr 2025, 17 kali) LSTM varian anomali dilatih ulang <b>hanya dengan data
+  <h2><span class="no">5</span>Model 4 · Hybrid LSTM + RF (ramalan Model 1 sebagai masukan Model 3)</h2>
+  <p>Untuk setiap awal musim (Apr 2017 – Apr 2025, 17 kali) Model 1 dilatih ulang <b>hanya dengan data
   sebelum tanggal itu</b>, lalu meramal kondisi musim. Cara <i>pseudo-real-time</i> ini mencegah ramalan musim latih
-  terlihat lebih akurat daripada ramalan musim uji. Ringkasan ramalan ditambahkan ke fitur E17 dalam tiga ukuran:
+  terlihat lebih akurat daripada ramalan musim uji. Ringkasan ramalan ditambahkan ke fitur Model 3 dalam tiga ukuran:
   11 parameter (5 ringkasan musim + hujan tiap periode 30 hari), 5 ringkasan musim (hujan per bulan, suhu,
   kelembaban, penyinaran, turunnya hujan di akhir musim), dan 2 parameter (hujan per bulan dan turunnya hujan di
   akhir musim). Setiap versi dibandingkan dengan klimatologi berukuran sama.</p>
   {tabel(["Parameter musim", "MAE LSTM", "MAE klim.", "r LSTM", "r klim."], rows_q)}
   <p class="cap">Tabel 4. Kualitas ramalan parameter musim pseudo-real-time (170 kecamatan-musim).</p>
   {tabel(["Model", "Akurasi", "F1 macro", "F1 weighted", "Top-3", "Komoditas"], rows_h, sorot={6}, redup={7})}
-  <p class="cap">Tabel 5. Evaluasi berjalan 2020–2025. RF dasar dihitung ulang pada musim yang sama (mulai MT II
-  2017). Uji utama (n = 20): Hybrid 2 parameter {pct(e18u.loc["Hybrid ringkas: RF + LSTM (hujan, kering_akhir)", "accuracy"], 0)},
-  Hybrid 5 parameter {pct(e18u.loc["Hybrid 5: RF + LSTM 5 ringkasan musim", "accuracy"], 0)},
-  RF dasar {pct(e18u.loc["RF dasar (= E17: cuaca 90 hari + tanah + musim)", "accuracy"], 0)}.</p>
-  <figure>{grafik_akurasi(k)}<figcaption>Gambar 3. Akurasi Random Forest setelah diberi parameter musim dari LSTM
-  (biru) dan dari klimatologi (oranye). Garis putus-putus: tebakan mayoritas per kecamatan dan musim, dan batas atas
+  <p class="cap">Tabel 5. Evaluasi berjalan 2020–2025. Baris pertama = Model 3 yang dilatih ulang pada musim yang sama (mulai MT II
+  2017), sehingga angkanya sedikit berbeda dari Tabel 3. Uji utama (n = 20): Model 4 (2 parameter) {pct(e18u.loc["Hybrid ringkas: RF + LSTM (hujan, kering_akhir)", "accuracy"], 0)},
+  5 parameter {pct(e18u.loc["Hybrid 5: RF + LSTM 5 ringkasan musim", "accuracy"], 0)},
+  Model 3 saja {pct(e18u.loc["RF dasar (= E17: cuaca 90 hari + tanah + musim)", "accuracy"], 0)}.</p>
+  <figure>{grafik_akurasi(k)}<figcaption>Gambar 3. Akurasi Model 3 setelah diberi parameter musim dari ramalan Model 1
+  (biru; inilah Model 4) dan dari klimatologi (oranye). Garis putus-putus: tebakan mayoritas per kecamatan dan musim, dan batas atas
   dengan cuaca musim aktual.</figcaption></figure>
 </section>
 
@@ -394,12 +407,12 @@ def html(k: dict) -> str:
     <li><b>Lebih sedikit lebih baik.</b> Parameter ramalan yang tidak dipakai rumus label (kelembaban, penyinaran)
       atau yang berulang (hujan per periode) hanya menambah gangguan bagi RF dengan sekitar 150 sampel latih;
       versi 2 parameter paling stabil.</li>
-    <li><b>Ruang perbaikan kecil.</b> Selisih RF ({pct(rf_d["accuracy"])}) dengan batas atas
+    <li><b>Ruang perbaikan kecil.</b> Selisih Model 3 ({pct(rf_d["accuracy"])}) dengan batas atas
       ({pct(atas["accuracy"])}) hanya {angka((atas["accuracy"] - rf_d["accuracy"]) * 100, 1)} poin, sehingga
       ramalan cuaca sebaik apa pun tidak dapat menaikkan akurasi secara berarti pada label ini.</li>
     <li><b>LSTM belum mengungguli klimatologi.</b> LSTM pseudo-real-time sering berhenti pada epoch 1–2, tanda bahwa
       pola di luar rata-rata kalender sulit ditemukan dari 6–9 tahun data.</li>
-    <li><b>Rekomendasi untuk Bab IV.</b> Gunakan Hybrid 2 parameter sebagai model usulan dengan klimatologi
+    <li><b>Rekomendasi untuk Bab IV.</b> Gunakan Model 4 dengan 2 parameter sebagai model usulan dengan klimatologi
       2 parameter dan tebakan mayoritas sebagai pembanding wajib; laporkan evaluasi berjalan, bukan hanya 20 sampel
       uji utama.</li>
   </ul>
@@ -425,10 +438,17 @@ def html(k: dict) -> str:
   <table class="kode"><tbody>
     <tr><td>Data cuaca</td><td class="mono">python -m pipelines.data.fetch_cuaca_multisumber; python -m pipelines.data.gabung_cuaca_multisumber</td></tr>
     <tr><td>Dataset gabungan</td><td class="mono">python -m pipelines.data.buat_data_gabungan_varietas</td></tr>
-    <tr><td>E15–E18</td><td class="mono">python run_all.py --hanya E15 E16 E17 E18</td></tr>
+    <tr><td>Model 1–4</td><td class="mono">python run_all.py --hanya E15 E16 E17 E18</td></tr>
     <tr><td>Web demo</td><td class="mono">python -m pipelines.gabungan.buat_bundle_demo; python -m apps.app_demo_gabungan</td></tr>
     <tr><td>Dokumen ini</td><td class="mono">python docs/laporan/buat_ringkasan_pdf.py</td></tr>
   </tbody></table>
+  <p><b>Nama model di laporan vs kode folder di repo</b> (kode hanya untuk menjalankan ulang, tidak berhubungan
+  dengan eksperimen minggu lalu):</p>
+  {tabel(["Nama di laporan", "Kode folder / skrip"], [
+      ["Model 1 · LSTM Cuaca", "<span class='mono'>E15_lstm_cuaca</span>"],
+      ["Model 2 · LSTM Varietas", "<span class='mono'>E16_lstm_varietas</span>"],
+      ["Model 3 · Random Forest", "<span class='mono'>E17_rf_varietas</span>"],
+      ["Model 4 · Hybrid LSTM + RF", "<span class='mono'>E18_hybrid_lstm_rf</span>"]], num_cols=set())}
   <p>Rincian setiap eksperimen: <span class="mono">docs/03_katalog_eksperimen.md</span>; hasil mentah:
   <span class="mono">results/eksperimen/E15_lstm_cuaca … E18_hybrid_lstm_rf</span>; keterangan data:
   <span class="mono">data/raw/dummy_gabungan_10_kecamatan/KETERANGAN.txt</span>.</p>

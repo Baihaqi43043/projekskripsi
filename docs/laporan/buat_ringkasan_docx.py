@@ -162,7 +162,7 @@ class KeWord(HTMLParser):
             self.gambar(int(a["data-fig"]))
             return
         self.stack.append((tag, k))
-        if tag == "section" and "pokok" not in k and "lampiran" not in k:
+        if tag == "section" and "pokok" not in k and "lampiran" not in k and "model4" not in k:
             self.bagian_ke += 1
             if self.bagian_ke == 1:  # Data mulai halaman baru, seperti PDF
                 self.doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
