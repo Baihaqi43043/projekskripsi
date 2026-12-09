@@ -110,7 +110,7 @@ def gambar_alur():
     kotak(xi, yM1, "Cuaca harian 90 hari terakhir\n(curah hujan, suhu,\nkelembapan, penyinaran)", "in")
     kotak(xm, yM2, "urutan harian 90 × 20 kolom", "model", "Model 2 · LSTM Varietas")
     kotak(xm, yM3, "56 fitur ringkasan", "model", "Model 3 · Random Forest")
-    kotak(xm, yM4, "56 fitur + 2 parameter ramalan", "model", "Model 4 · Hibrida LSTM–RF")
+    kotak(xm, yM4, "56 fitur + 2 parameter ramalan", "model", "Model 4 · Hybrid LSTM–RF")
     kotak(xm, yM1, "ramalan 6 periode × 30 hari", "model", "Model 1 · LSTM Cuaca")
     kotak(xo, yM3, "Varietas terbaik\nTop-3 dari 10 varietas", "out")
     kotak(xo, yM1, "Ramalan cuaca\n6 parameter × 6 periode", "out")
@@ -175,7 +175,7 @@ def gambar_confusion(cm3: pd.DataFrame, cm4: pd.DataFrame):
     fig, axs = plt.subplots(1, 2, figsize=(6.6, 3.4))
     vmax = max(cm3.to_numpy().max(), cm4.to_numpy().max())
     norm = matplotlib.colors.BoundaryNorm([0, 0.5, 1.5, 2.5, 4.5, 8.5, 20, 50, vmax + 1], cmap.N)
-    for ax, cm, judul in ((axs[0], cm3, "Model 3 · Random Forest"), (axs[1], cm4, "Model 4 · Hibrida LSTM–RF")):
+    for ax, cm, judul in ((axs[0], cm3, "Model 3 · Random Forest"), (axs[1], cm4, "Model 4 · Hybrid LSTM–RF")):
         v = cm.to_numpy()
         ax.imshow(v, cmap=cmap, norm=norm)
         for i in range(v.shape[0]):
@@ -200,7 +200,7 @@ def gambar_confusion(cm3: pd.DataFrame, cm4: pd.DataFrame):
 
 def gambar_per_tahun(thA: pd.DataFrame, thB: pd.DataFrame):
     th = [int(i.split("/")[1]) for i in thA.index]
-    ser = [(thA[TEBAKAN], "Acuan mayoritas", GRAY, "--"), (thA["Model 2 · LSTM Varietas"], "Model 2", C1, "-"),
+    ser = [(thA[TEBAKAN], "Baseline mayoritas", GRAY, "--"), (thA["Model 2 · LSTM Varietas"], "Model 2", C1, "-"),
            (thA["Model 3 · Random Forest"], "Model 3", C2, "-"),
            (thB["Model 4 · Hybrid (2 parameter)"], "Model 4", C3, "-")]
     fig, ax = plt.subplots(figsize=(6.3, 2.6))
@@ -318,7 +318,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
     add(f'<p class="cap">Tabel B.5. Jumlah musim (dari {len(semua) // 10} musim) ketika setiap varietas menjadi '
         f'label terbaik di setiap kecamatan. Kolom terakhir menunjukkan proporsi musim yang labelnya sama dengan '
         f'varietas yang paling sering menjadi label di kecamatan tersebut. Secara keseluruhan, {pct(sama, 0)} musim '
-        f'memiliki label yang sama dengan varietas terbanyak di kecamatannya. Hal inilah yang menyebabkan acuan '
+        f'memiliki label yang sama dengan varietas terbanyak di kecamatannya. Hal inilah yang menyebabkan <i>baseline</i> '
         f'mayoritas per kecamatan memiliki akurasi yang tinggi.</p></section>')
 
     # C ------------------------------------------------------------
@@ -392,7 +392,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
          "Enam parameter cuaca harian serta sinus dan kosinus hari (8), ditambah 11 fitur tanah dan jenis musim yang diulang pada setiap hari"],
         ["Model 3 · Random Forest", "56 nilai",
          "44 ringkasan statistik cuaca 90 hari sebelum musim tanam, 11 fitur tanah, dan jenis musim"],
-        ["Model 4 · Hibrida LSTM–RF", "58 nilai", "56 fitur Model 3 ditambah 2 parameter musim hasil ramalan Model 1"],
+        ["Model 4 · Hybrid LSTM–RF", "58 nilai", "56 fitur Model 3 ditambah 2 parameter musim hasil ramalan Model 1"],
     ]
     add(tabel(["Model", "Ukuran masukan", "Isi"], rows, num_cols=set()))
     add('<p class="cap">Tabel D.1. Ringkasan masukan setiap model.</p>')
@@ -415,10 +415,10 @@ def bangun(k: dict, a: dict, R, render) -> str:
     rows = [
         ["Arsitektur", "LSTM 128 → <i>dropout</i> 0,2 → LSTM 64 → <i>dropout</i> 0,2 → <i>dense</i> 32 (ReLU) → keluaran", "Sama dengan Model 1", "–"],
         ["Keluaran", "216 nilai (6 periode × 6 parameter, ternormalisasi)", "<i>Softmax</i> 10 varietas", "10 kelas"],
-        ["Fungsi kerugian", "MSE", "<i>Cross-entropy</i>", "Indeks Gini"],
-        ["Pengoptimal", "Adam, laju pembelajaran 0,001, <i>ReduceLROnPlateau</i> (×0,5)", "Adam, laju pembelajaran 0,001", "–"],
+        ["<i>Loss function</i>", "MSE", "<i>Cross-entropy</i>", "Indeks Gini"],
+        ["<i>Optimizer</i>", "Adam, <i>learning rate</i> 0,001, <i>ReduceLROnPlateau</i> (×0,5)", "Adam, <i>learning rate</i> 0,001", "–"],
         ["Ukuran <i>batch</i>/<i>epoch</i> maksimum", "64/60", "16/150", "–"],
-        ["Penghentian dini", "<i>Patience</i> 8 (kerugian validasi)", "<i>Patience</i> 15 (kerugian validasi), "
+        ["<i>Early stopping</i>", "<i>Patience</i> 8 (<i>validation loss</i>)", "<i>Patience</i> 15 (<i>validation loss</i>), "
          "kemudian dilatih ulang pada data latih dan validasi dengan <i>epoch</i> terbaik", "Hiperparameter dipilih "
          "pada data validasi, kemudian dilatih ulang pada data latih dan validasi"],
         ["Augmentasi", "–", "Pergeseran jendela 0, 7, 14, 21, dan 28 hari", "–"],
@@ -434,7 +434,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
         f'data validasi).</p>')
     add('<p>Ruang pencarian hiperparameter Random Forest meliputi max_depth ∈ {tanpa batas, 8}, '
         'min_samples_leaf ∈ {1, 3}, max_features ∈ {√p, 0,5}, dan class_weight ∈ {tidak ada, balanced_subsample} '
-        'sehingga terdapat 16 kombinasi. Kombinasi terbaik dipilih berdasarkan rata-rata akurasi, F1-makro, dan '
+        'sehingga terdapat 16 kombinasi. Kombinasi terbaik dipilih berdasarkan rata-rata akurasi, <i>F1 macro</i>, dan '
         'akurasi Top-3 pada data validasi.</p>')
     rf = a["rfp"]
     ep = a["info"].get("epoch_lstm_varietas_per_lipatan", {})
@@ -458,15 +458,15 @@ def bangun(k: dict, a: dict, R, render) -> str:
         e_ = ep_by.get(lip)
         rows.append([lip.replace("uji ", "Uji "), str(int(r3.iloc[0]["n_train"])) if not r3.empty else "–", ps(r3),
                      ps(r4), ", ".join(map(str, e_)) if e_ else "–"])
-    add(tabel(["Lipatan", "n latih", "Hiperparameter Model 3", "Hiperparameter Model 4", "<i>Epoch</i> Model 2 (5 <i>seed</i>)"], rows,
+    add(tabel(["<i>Fold</i>", "n latih", "Hiperparameter Model 3", "Hiperparameter Model 4", "<i>Epoch</i> Model 2 (5 <i>seed</i>)"], rows,
               num_cols={1}, kelas="kecil"))
     add('<p class="cap">Tabel E.2. Hiperparameter Random Forest terpilih dan <i>epoch</i> terbaik LSTM Varietas '
-        'pada setiap lipatan evaluasi bergulir (n latih adalah jumlah unit latih Model 3; data validasi selalu berjumlah '
-        '20 unit kecamatan-musim). Lipatan 2024/2025 identik dengan pembagian uji utama.</p></section>')
+        'pada setiap <i>fold</i> evaluasi <i>walk-forward</i> (n latih adalah jumlah unit latih Model 3; data validasi selalu berjumlah '
+        '20 unit kecamatan-musim). <i>Fold</i> 2024/2025 identik dengan pembagian uji utama.</p></section>')
 
     # F ------------------------------------------------------------
     add('<section><h2><span class="no">F</span>Hasil rinci Model 1 (LSTM Cuaca)</h2>')
-    add(f'<figure>{render(gambar_horizon(a["e15blok"]))}<figcaption>Gambar F.1. Galat ramalan berdasarkan jangka waktu ramalan '
+    add(f'<figure>{render(gambar_horizon(a["e15blok"]))}<figcaption>Gambar F.1. <i>Error</i> ramalan berdasarkan jangka waktu ramalan '
         '(MAE per periode 30 hari pada data uji; periode 1 = hari ke-1–30, periode 6 = hari ke-151–180). Garis '
         'putus-putus menunjukkan metode <i>persistence</i>.</figcaption></figure>')
     bl = a["e15blok"]
@@ -485,12 +485,12 @@ def bangun(k: dict, a: dict, R, render) -> str:
            "penyinaran_musim": "Lama penyinaran (jam/hari)", "kering_akhir": "Penurunan curah hujan pada akhir musim"}
     rows = [[nm2[i], angka(r["LSTM anomali"], 3), angka(r["Klimatologi"], 3)] for i, r in em.iterrows()]
     add(tabel(["Parameter musim", "MAE Model 1", "MAE klimatologi"], rows))
-    add('<p class="cap">Tabel F.2. Galat lima parameter ringkasan musim pada awal musim uji (Oktober 2024 dan '
+    add('<p class="cap">Tabel F.2. <i>Error</i> lima parameter ringkasan musim pada awal musim uji (Oktober 2024 dan '
         'April 2025; 20 unit kecamatan-musim).</p></section>')
 
     # G ------------------------------------------------------------
     add('<section><h2><span class="no">G</span>Ketidakpastian dan uji signifikansi</h2>')
-    add('<p>Evaluasi bergulir menghasilkan 120 unit kecamatan-musim. Untuk setiap model dihitung (1) simpangan '
+    add('<p>Evaluasi <i>walk-forward</i> menghasilkan 120 unit kecamatan-musim. Untuk setiap model dihitung (1) simpangan '
         'baku akurasi antar-<i>seed</i>; (2) selang kepercayaan 95% dengan <i>bootstrap</i> sebanyak 10.000 kali '
         'terhadap sampel; dan (3) uji beda berpasangan antarmodel yang meliputi <i>bootstrap</i> selisih, uji '
         'permutasi tanda, dan uji McNemar eksak terhadap prediksi gabungan lima <i>seed</i>.</p>')
@@ -510,12 +510,12 @@ def bangun(k: dict, a: dict, R, render) -> str:
         r = ci[(ci["setting"] == st) & (ci["model"] == mo)].iloc[0]
         nm = {"+11 LSTM": "Model 3 + 11 parameter LSTM", "+5 LSTM": "Model 3 + 5 parameter LSTM",
               "+2 klimatologi": "Model 3 + 2 parameter klimatologi",
-              "Mayoritas global (selalu varietas terbanyak)": "Acuan mayoritas global (selalu Ciherang)",
-              "Mayoritas per kecamatan": "Acuan mayoritas per kecamatan",
-              TEBAKAN: "Acuan mayoritas per kecamatan dan jenis musim",
+              "Mayoritas global (selalu varietas terbanyak)": "<i>Baseline</i> mayoritas global (selalu Ciherang)",
+              "Mayoritas per kecamatan": "<i>Baseline</i> mayoritas per kecamatan",
+              TEBAKAN: "<i>Baseline</i> mayoritas per kecamatan dan jenis musim",
               "Model 3 tanpa data cuaca": "Model 3 tanpa data cuaca",
               "Batas atas (cuaca musim aktual)": "Batas atas (cuaca musim aktual)",
-              "Model 3 saja": "Model 3", "Model 4 · Hybrid (2 parameter)": "Model 4 · Hibrida LSTM–RF (2 parameter)",
+              "Model 3 saja": "Model 3", "Model 4 · Hybrid (2 parameter)": "Model 4 · Hybrid LSTM–RF (2 parameter)",
               }.get(mo, mo)
         rows.append([("I · " if st == "A" else "II · ") + nm, pct(r["akurasi"]), angka(sd_of(st, mo) * 100, 1),
                      f"{pct(r['ci_bawah'])} – {pct(r['ci_atas'])}", pct(r["akurasi_ensembel"])])
@@ -528,7 +528,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
         'ramalan Model 1 memerlukan riwayat data minimal satu tahun. Akurasi gabungan adalah akurasi yang diperoleh '
         'apabila probabilitas dari lima <i>seed</i> dirata-ratakan terlebih dahulu. SB = simpangan baku; SK = selang kepercayaan.</p>')
     u = a["uji"]
-    nm_u = {"Model 3 · Random Forest": "Model 3", "Model 2 · LSTM Varietas": "Model 2", TEBAKAN: "acuan mayoritas",
+    nm_u = {"Model 3 · Random Forest": "Model 3", "Model 2 · LSTM Varietas": "Model 2", TEBAKAN: "<i>baseline</i> mayoritas",
             "Model 3 tanpa data cuaca": "Model 3 tanpa cuaca", "Batas atas (cuaca musim aktual)": "batas atas",
             "Model 4 · Hybrid (2 parameter)": "Model 4", "Model 3 saja": "Model 3 (pengaturan II)",
             "+2 klimatologi": "RF + 2 klimatologi", "+11 LSTM": "RF + 11 parameter LSTM"}
@@ -554,7 +554,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
         'acak. Model 4 tidak berbeda secara signifikan dengan Model 3 '
         f'(p = {angka(m4[m4["model_B"] == "Model 3 saja"]["p_permutasi"].iloc[0], 2)}), dengan klimatologi yang '
         f'menggunakan parameter yang sama (p = {angka(m4[m4["model_B"] == "+2 klimatologi"]["p_permutasi"].iloc[0], 2)}), '
-        f'maupun dengan acuan mayoritas (p = {angka(m4[m4["model_B"] == TEBAKAN]["p_permutasi"].iloc[0], 2)}). '
+        f'maupun dengan <i>baseline</i> mayoritas (p = {angka(m4[m4["model_B"] == TEBAKAN]["p_permutasi"].iloc[0], 2)}). '
         'Satu-satunya selisih yang signifikan, yaitu menurut uji permutasi tetapi tidak menurut uji McNemar, adalah '
         'keunggulan versi dua parameter dibandingkan dengan versi sebelas parameter. Hasil ini sejalan dengan '
         'pembahasan bahwa jumlah parameter yang lebih sedikit memberikan hasil yang lebih baik. Untuk mendeteksi '
@@ -573,12 +573,12 @@ def bangun(k: dict, a: dict, R, render) -> str:
                     [angka(g.loc[mo, "f1"], 2) if g.loc[mo, "f1"] > 0 else "0" for mo in mods] +
                     [angka(g.loc["Model 3 · Random Forest", "precision"], 2),
                      angka(g.loc["Model 3 · Random Forest", "recall"], 2)])
-    add(tabel(["Varietas", "n uji", "F1 acuan", "F1 Model 2", "F1 Model 3", "F1 Model 4", "Presisi Model 3",
+    add(tabel(["Varietas", "n uji", "F1 <i>baseline</i>", "F1 Model 2", "F1 Model 3", "F1 Model 4", "Presisi Model 3",
                "<i>Recall</i> Model 3"], rows))
     add('<p class="cap">Tabel H.1. Nilai F1, presisi, dan <i>recall</i> per varietas pada 120 unit kecamatan-musim '
-        'evaluasi bergulir (prediksi gabungan lima <i>seed</i>). Model 4 dihitung pada pengaturan II; jumlah sampel per '
-        'varietas tetap sama karena tahun ujinya sama. Acuan = acuan mayoritas per kecamatan dan jenis musim.</p>')
-    add(f'<figure>{render(gambar_confusion(a["cm3"], a["cm4"]))}<figcaption>Gambar H.1. Matriks konfusi (<i>confusion matrix</i>); baris '
+        'evaluasi <i>walk-forward</i> (prediksi gabungan lima <i>seed</i>). Model 4 dihitung pada pengaturan II; jumlah sampel per '
+        'varietas tetap sama karena tahun ujinya sama. <i>Baseline</i> = <i>baseline</i> mayoritas per kecamatan dan jenis musim.</p>')
+    add(f'<figure>{render(gambar_confusion(a["cm3"], a["cm4"]))}<figcaption>Gambar H.1. <i>Confusion matrix</i>; baris '
         'menunjukkan label aktual dan kolom menunjukkan prediksi. Garis pemisah membagi kelompok padi, jagung, dan '
         'kedelai; angka di luar blok diagonal menunjukkan kesalahan komoditas.</figcaption></figure>')
     g3 = pv[pv["model"] == "Model 3 · Random Forest"]
@@ -591,14 +591,14 @@ def bangun(k: dict, a: dict, R, render) -> str:
         f'diprediksi sebagai Ciherang dan {salah_kom} sampel mengalami kesalahan komoditas, terutama varietas jagung '
         f'yang jarang muncul diprediksi sebagai padi serta BISI-18 yang tertukar dengan Anjasmoro. Varietas '
         f'{", ".join(nol[:-1]) + " dan " + nol[-1] if len(nol) > 1 else "".join(nol)} tidak pernah diprediksi '
-        'dengan benar oleh Model 3. Karena F1-makro memberikan bobot yang sama untuk setiap varietas, varietas yang '
-        'jarang muncul inilah yang menurunkan nilai F1-makro, sedangkan akurasi tetap tinggi karena label didominasi '
+        'dengan benar oleh Model 3. Karena <i>F1 macro</i> memberikan bobot yang sama untuk setiap varietas, varietas yang '
+        'jarang muncul inilah yang menurunkan nilai <i>F1 macro</i>, sedangkan akurasi tetap tinggi karena label didominasi '
         'oleh Ciherang.</p></section>')
 
     # I ------------------------------------------------------------
     add('<section><h2><span class="no">I</span>Akurasi per tahun uji</h2>')
     add(f'<figure>{render(gambar_per_tahun(a["thA"], a["thB"]))}<figcaption>Gambar I.1. Akurasi per tahun pada evaluasi '
-        'bergulir (rata-rata lima <i>seed</i>).</figcaption></figure>')
+        '<i>walk-forward</i> (rata-rata lima <i>seed</i>).</figcaption></figure>')
     thA, thB = a["thA"], a["thB"]
     rows = []
     for i_ in thA.index:
@@ -606,7 +606,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
                      pct(thA.loc[i_, "Model 3 · Random Forest"], 0), pct(thB.loc[i_, "Model 3 saja"], 0),
                      pct(thB.loc[i_, "Model 4 · Hybrid (2 parameter)"], 0),
                      pct(thA.loc[i_, "Batas atas (cuaca musim aktual)"], 0)])
-    add(tabel(["Tahun uji", "Acuan mayoritas", "Model 2", "Model 3", "Model 3 (pengaturan II)", "Model 4", "Batas atas"], rows))
+    add(tabel(["Tahun uji", "<i>Baseline</i> mayoritas", "Model 2", "Model 3", "Model 3 (pengaturan II)", "Model 4", "Batas atas"], rows))
     add('<p class="cap">Tabel I.1. Akurasi per tahun (20 unit kecamatan-musim per tahun sehingga satu sampel '
         'setara dengan 5 poin persentase).</p></section>')
 
@@ -617,17 +617,17 @@ def bangun(k: dict, a: dict, R, render) -> str:
     def bu(nama, r):
         return [nama, pct(r["accuracy"], 0), angka(r["f1_macro"], 2), angka(r["f1_weighted"], 2),
                 pct(r["top3_accuracy"], 0), pct(r["komoditas_tepat"], 0)]
-    rows = [bu("Acuan mayoritas global", utA.loc["Mayoritas global (selalu varietas terbanyak)"]),
-            bu("Acuan mayoritas per kecamatan dan jenis musim", utA.loc[TEBAKAN]),
+    rows = [bu("<i>Baseline</i> mayoritas global", utA.loc["Mayoritas global (selalu varietas terbanyak)"]),
+            bu("<i>Baseline</i> mayoritas per kecamatan dan jenis musim", utA.loc[TEBAKAN]),
             bu("Model 2 · LSTM Varietas", utA.loc["Model 2 · LSTM Varietas"]),
             bu("Model 3 · Random Forest", utA.loc["Model 3 · Random Forest"]),
             bu("Model 3 tanpa data cuaca", utA.loc["Model 3 tanpa data cuaca"]),
             bu("Model 3 (pengaturan II)", utB.loc["Model 3 saja"]),
-            bu("Model 4 · Hibrida LSTM–RF (2 parameter)", utB.loc["Model 4 · Hybrid (2 parameter)"]),
+            bu("Model 4 · Hybrid LSTM–RF (2 parameter)", utB.loc["Model 4 · Hybrid (2 parameter)"]),
             bu("Batas atas (pengaturan I)", utA.loc["Batas atas (cuaca musim aktual)"])]
-    add(tabel(["Model", "Akurasi", "F1-makro", "F1-terbobot", "Top-3", "Komoditas"], rows, sorot={6}, redup={7}))
+    add(tabel(["Model", "Akurasi", "<i>F1 macro</i>", "<i>F1 weighted</i>", "Top-3", "Komoditas"], rows, sorot={6}, redup={7}))
     add('<p class="cap">Tabel J.1. Hasil uji utama (n = 20). Satu kesalahan setara dengan 5 poin persentase '
-        'sehingga tabel ini hanya berfungsi sebagai pelengkap evaluasi bergulir.</p>')
+        'sehingga tabel ini hanya berfungsi sebagai pelengkap evaluasi <i>walk-forward</i>.</p>')
     pr = a["pred"]
     ut = pr[pr["lipatan"] == "utama"]
 
@@ -652,7 +652,7 @@ def bangun(k: dict, a: dict, R, render) -> str:
     add(f'<section><h2><span class="no">K</span>Contoh prediksi lengkap: Kecamatan {kc}, {CONTOH[1]}</h2>')
     lbl = c.iloc[0]["nama_varietas"]
     rows = []
-    for nama, p in (("Model 2 · LSTM Varietas", p2), ("Model 3 · Random Forest", p3), ("Model 4 · Hibrida LSTM–RF", p4)):
+    for nama, p in (("Model 2 · LSTM Varietas", p2), ("Model 3 · Random Forest", p3), ("Model 4 · Hybrid LSTM–RF", p4)):
         x = p.loc[CONTOH]
         rows.append([nama] + [f"{x[t_]} ({pct(x[pp], 0)})" for t_, pp in
                               (("pred_ensembel", "p1"), ("top2", "p2"), ("top3", "p3"))])

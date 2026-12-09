@@ -382,7 +382,7 @@ def siapkan_dokumen(judul: str = "Ringkasan hasil penelitian"):
     sec.different_first_page_header_footer = True
     p = sec.footer.paragraphs[0]
     p.text = ""
-    r = p.add_run(judul + " · Hibrida LSTM–RF · 10 kecamatan Aceh\t\t")
+    r = p.add_run(judul + " · Hybrid LSTM–RF · 10 kecamatan Aceh\t\t")
     r.font.size, r.font.color.rgb = Pt(8), rgb(MUTED)
     for instr, teks in (("PAGE", None), (None, " / "), ("NUMPAGES", None)):
         r = p.add_run(teks or "")
