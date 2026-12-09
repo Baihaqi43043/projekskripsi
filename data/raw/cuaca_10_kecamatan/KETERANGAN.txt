@@ -1,38 +1,54 @@
-DATA CUACA 10 KECAMATAN, 5 KABUPATEN DI ACEH (2016-2025)
-Dibuat oleh: python -m pipelines.data.fetch_cuaca_kecamatan (9 Des 2026)
+DATA CUACA 10 KECAMATAN, 5 KABUPATEN DI ACEH (Jan 2016 - Des 2025)
+Dibuat 9 Des 2026 oleh:
+  python -m pipelines.data.fetch_cuaca_kecamatan      (NASA POWER + daftar lokasi)
+  python -m pipelines.data.fetch_cuaca_multisumber    (CHIRPS, ERA5-Land, ERA5)
+  python -m pipelines.data.gabung_cuaca_multisumber   (gabungan bulanan + perbandingan)
 
-SUMBER
-- Cuaca   : NASA POWER Daily API (community AG), estimasi satelit/reanalisis, bukan stasiun BMKG.
-            Bulanan = agregasi harian: curah hujan dijumlah, variabel lain dirata-rata.
-- Koordinat: titik tengah batas kecamatan dari OpenStreetMap (Nominatim).
-            Meureudu memakai titik KUA Kecamatan Meureudu karena batas kecamatannya tidak ada di OSM.
-            "Idi Cut" = Kecamatan Darul Aman (ibu kotanya Idi Cut).
+FILE UTAMA (disarankan dipakai)
+agroklimat_bulanan_multisumber.csv  1.200 baris = 10 lokasi x 120 bulan
+  id_lokasi, tahun, bulan,
+  curah_hujan          mm/bulan   CHIRPS v2.0 (grid 0,05° ±5 km; satelit + stasiun), jumlah harian
+  suhu_rata_rata       °C         ERA5-Land (grid 0,1° ±9 km), rata-rata harian dalam sebulan
+  suhu_maksimal        °C         ERA5-Land
+  suhu_minimum         °C         ERA5-Land
+  kelembaban_rata_rata %          ERA5-Land
+  lama_penyinaran      JAM/HARI   ERA5 sunshine_duration (grid 0,25°), rata-rata harian dalam sebulan
+  -> 10 seri iklim berbeda (setiap kecamatan unik).
 
-FILE
-- lokasi.csv              10 baris: id_lokasi, kecamatan, kabupaten, lintang, bujur, catatan
-- agroklimat_bulanan.csv  1.200 baris = 10 lokasi x 120 bulan (Jan 2016 - Des 2025)
-- agroklimat_harian.csv   36.530 baris = 10 lokasi x 3.653 hari
+FILE LAIN
+lokasi.csv                      id_lokasi, kecamatan, kabupaten, lintang, bujur, catatan
+agroklimat_bulanan.csv          versi NASA POWER (format sama dengan data lama; lama_penyinaran = radiasi MJ/m2/hari)
+agroklimat_harian.csv           NASA POWER harian
+perbandingan_sumber.csv         rata-rata 2016-2025 per lokasi dari setiap sumber
+sumber/chirps_harian.csv        CHIRPS harian (lewat ClimateSERV NASA-SERVIR)
+sumber/era5_land_harian.csv     ERA5-Land harian (lewat Open-Meteo)
+sumber/era5_harian.csv          ERA5 harian: suhu, kelembaban, hujan, sunshine_duration (detik), radiasi (MJ/m2)
 
-LOKASI
-K01 Lhoksukon (Aceh Utara)        K06 Samalanga (Bireuen)
-K02 Dewantara (Aceh Utara)        K07 Bandar Baru (Pidie Jaya)
-K03 Peureulak Timur (Aceh Timur)  K08 Meureudu (Pidie Jaya)
-K04 Darul Aman (Aceh Timur)       K09 Indrapuri (Aceh Besar)
-K05 Peusangan (Bireuen)           K10 Kota Jantho (Aceh Besar)
-
-KOLOM BULANAN
-id_lokasi, tahun, bulan,
-curah_hujan (mm/bulan), suhu_rata_rata, suhu_maksimal, suhu_minimum (°C),
-kelembaban_rata_rata (%), lama_penyinaran (MJ/m2/hari = RADIASI matahari, bukan jam/hari)
+LOKASI (titik = titik tengah bagian wilayah kecamatan yang ketinggiannya < 100 m)
+Batas kecamatan dari OpenStreetMap, disebar titik tiap 0,01°, ketinggian dari DEM (Open-Meteo elevation API).
+Alasan: titik tengah wilayah biasa jatuh di perbukitan pada beberapa kecamatan (Samalanga 933 m, Kota Jantho 502 m),
+sehingga tidak mewakili sawah. Semua titik akhir berada di 2-78 m.
+K01 Lhoksukon (Aceh Utara)        K06 Samalanga (Bireuen)        - 22% wilayah < 100 m
+K02 Dewantara (Aceh Utara)        K07 Bandar Baru (Pidie Jaya)   - 45% wilayah < 100 m
+K03 Peureulak Timur (Aceh Timur)  K08 Meureudu (Pidie Jaya)      - 22% wilayah < 100 m
+K04 Darul Aman (Aceh Timur)       K09 Indrapuri (Aceh Besar)     - 48% wilayah < 100 m
+    (ibu kota: Idi Cut)           K10 Kota Jantho (Aceh Besar)   - 5% wilayah < 100 m (titik = sekitar kota Jantho)
+K01-K05: 100% wilayah < 100 m.
 
 CATATAN KUALITAS
-- Grid NASA POWER kasar (±0,5°), sehingga 10 kecamatan hanya punya 6 seri iklim unik:
-    K02 Dewantara = K05 Peusangan
-    K01 Lhoksukon = K04 Darul Aman
-    K06 Samalanga = K07 Bandar Baru = K08 Meureudu
-    K03, K09, K10 masing-masing unik
-  (radiasi matahari memakai grid lain yang lebih kasar lagi)
-- Kotak grid Samalanga/Bandar Baru/Meureudu (rata-rata 22,9 °C) dan Dewantara/Peusangan (24,3 °C) ikut mencakup
-  dataran tinggi di selatannya, sehingga suhunya lebih rendah daripada kondisi pesisir/sawah sebenarnya.
-- K01 dan K02 identik dengan L001 dan L004 di data lama untuk 2020-2025 (selisih 0).
-- Untuk data yang lebih mewakili tiap kecamatan: stasiun BMKG, CHIRPS (hujan, ±5 km), ERA5-Land (suhu/kelembaban, ±9 km).
+- Curah hujan: ERA5 dan NASA POWER memberi angka 20-80% lebih tinggi daripada CHIRPS di pesisir (mis. Lhoksukon
+  ERA5 2.639 mm/tahun, NASA 2.094, CHIRPS 1.745). CHIRPS dipakai karena dikoreksi dengan data stasiun.
+- Suhu NASA POWER untuk Dewantara/Peusangan (24,3 °C) dan Samalanga/Bandar Baru/Meureudu (22,9 °C) terlalu rendah
+  karena kotak gridnya mencakup pegunungan; ERA5-Land memberi 26,4-26,8 °C (wajar untuk dataran rendah Aceh).
+  ERA5 (grid kasar) rata-rata ±1 °C lebih panas dari ERA5-Land.
+- Lama penyinaran ERA5 rata-rata ±9 jam/hari, kemungkinan LEBIH TINGGI dari pengukuran BMKG (Campbell-Stokes,
+  umumnya 5-7 jam/hari di Aceh). Nilainya dihitung dari radiasi langsung model, bukan alat ukur. Gunakan dengan hati-hati
+  atau ganti dengan data stasiun BMKG bila tersedia.
+- Semua sumber adalah estimasi satelit/reanalisis, bukan pengukuran stasiun.
+
+SUMBER & LISENSI
+- CHIRPS v2.0: Funk et al. (2015), Climate Hazards Center UCSB; domain publik.
+- ERA5 / ERA5-Land: Copernicus Climate Change Service (ECMWF); lisensi Copernicus (wajib dicantumkan sumbernya).
+  Diakses lewat Open-Meteo Historical Weather API (CC BY 4.0).
+- NASA POWER: NASA Langley Research Center POWER Project.
+- Batas wilayah: OpenStreetMap contributors (ODbL).

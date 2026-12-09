@@ -1,11 +1,11 @@
 id_lokasi,kecamatan,kabupaten,lintang,bujur,catatan
-K01,Lhoksukon,Aceh Utara,5.0284,97.3408,
-K02,Dewantara,Aceh Utara,5.2354,97.0181,
-K03,Peureulak Timur,Aceh Timur,4.7307,97.8903,
-K04,Darul Aman,Aceh Timur,4.9683,97.6978,ibu kota kecamatan: Idi Cut
-K05,Peusangan,Bireuen,5.196,96.7778,
-K06,Samalanga,Bireuen,5.0858,96.376,
-K07,Bandar Baru,Pidie Jaya,5.189,96.0852,
-K08,Meureudu,Pidie Jaya,5.2265,96.2424,titik KUA Kecamatan Meureudu (batas kecamatan tidak ada di OSM)
-K09,Indrapuri,Aceh Besar,5.4173,95.449,
-K10,Kota Jantho,Aceh Besar,5.1877,95.7155,
+K01,Lhoksukon,Aceh Utara,5.0145,97.3593,100% wilayah < 100 m
+K02,Dewantara,Aceh Utara,5.24,97.0074,100% wilayah < 100 m
+K03,Peureulak Timur,Aceh Timur,4.7276,97.8854,100% wilayah < 100 m
+K04,Darul Aman,Aceh Timur,4.9714,97.7021,ibu kota kecamatan: Idi Cut; 100% wilayah < 100 m
+K05,Peusangan,Bireuen,5.1985,96.7735,100% wilayah < 100 m
+K06,Samalanga,Bireuen,5.1851,96.3581,hanya 22% wilayah < 100 m (median 600 m)
+K07,Bandar Baru,Pidie Jaya,5.2358,96.0855,45% wilayah < 100 m
+K08,Meureudu,Pidie Jaya,5.2228,96.2331,22% wilayah < 100 m
+K09,Indrapuri,Aceh Besar,5.4205,95.4538,48% wilayah < 100 m
+K10,Kota Jantho,Aceh Besar,5.2992,95.594,hanya 5% wilayah < 100 m (median 654 m); titik = sekitar kota Jantho

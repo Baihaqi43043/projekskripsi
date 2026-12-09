@@ -12,7 +12,7 @@ tidak di-commit; keduanya dibuat ulang oleh `python run_all.py`.
 | `aceh_utara_tanah_statis.csv` | 20 lokasi × 9 fitur tanah/lingkungan | SoilGrids + generator dummy + config | Campuran (lihat bawah) |
 | `varietas_tanaman.csv` | 25 varietas padi/jagung/kedelai | 10 dari PDF Tabel 3.7, 15 referensi Kementan | Campuran |
 | `dummy_varietas/` | 30.000 baris lokasi × bulan tanam × varietas: skor, hasil, umur | `pipelines.data.buat_data_dummy_varietas` | **Dummy** (lihat `KETERANGAN.txt` di folder itu) |
-| `cuaca_10_kecamatan/` | Bulanan & harian 2016–2025, 10 kecamatan di 5 kabupaten (Aceh Utara, Aceh Timur, Bireuen, Pidie Jaya, Aceh Besar); 6 seri iklim unik | NASA POWER, koordinat OSM (`pipelines.data.fetch_cuaca_kecamatan`) | Riil; belum dipakai eksperimen (lihat `KETERANGAN.txt`) |
+| `cuaca_10_kecamatan/` | Bulanan & harian 2016–2025, 10 kecamatan di 5 kabupaten (Aceh Utara, Aceh Timur, Bireuen, Pidie Jaya, Aceh Besar). **File utama `agroklimat_bulanan_multisumber.csv`**: hujan CHIRPS, suhu & kelembaban ERA5-Land, lama penyinaran ERA5 (jam/hari); 10 seri iklim unik. Versi NASA POWER juga tersedia | CHIRPS, ERA5-Land, ERA5, NASA POWER; titik dataran rendah dari OSM + DEM (`pipelines.data.fetch_cuaca_*`) | Riil (estimasi satelit/reanalisis); belum dipakai eksperimen (lihat `KETERANGAN.txt`) |
 | `lstm/training/training.csv`, `lstm/testing/testing.csv` | harian 5 lokasi (L001–L005), 2020–2024 / 2025 | potongan file harian | Riil; dipakai jalur cuaca harian Rahmat |
 
 Mengunduh ulang data iklim/tanah: `python -m pipelines.data.fetch_data` (opsi `--only climate|soil`).

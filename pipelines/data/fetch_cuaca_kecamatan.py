@@ -2,7 +2,7 @@
 
 Sumber   : NASA POWER Daily API (community AG), lalu diagregasi per bulan dengan aturan yang sama
            seperti data lama (src/data/data_fetcher.py): curah hujan dijumlah, variabel lain dirata-rata.
-Koordinat: titik tengah batas kecamatan dari OpenStreetMap (Nominatim), diambil 9 Des 2026.
+Koordinat: titik tengah bagian DATARAN RENDAH (< 100 m) tiap kecamatan (lihat LOKASI), dihitung 9 Des 2026.
            "Idi Cut" pada permintaan = Kecamatan Darul Aman (ibu kotanya Idi Cut).
 Periode  : 1 Jan 2016 - 31 Des 2025.
 
@@ -28,17 +28,19 @@ OUT_DIR = "data/raw/cuaca_10_kecamatan"
 MULAI, AKHIR = "20160101", "20251231"
 
 # (id, kecamatan, kabupaten, lintang, bujur, catatan)
+# Titik = titik tengah bagian wilayah kecamatan yang ketinggiannya < 100 m (sawah & permukiman):
+# batas kecamatan dari OpenStreetMap, disebar titik tiap 0,01°, ketinggian dari DEM (Open-Meteo elevation API).
 LOKASI = [
-    ("K01", "Lhoksukon", "Aceh Utara", 5.0284, 97.3408, ""),
-    ("K02", "Dewantara", "Aceh Utara", 5.2354, 97.0181, ""),
-    ("K03", "Peureulak Timur", "Aceh Timur", 4.7307, 97.8903, ""),
-    ("K04", "Darul Aman", "Aceh Timur", 4.9683, 97.6978, "ibu kota kecamatan: Idi Cut"),
-    ("K05", "Peusangan", "Bireuen", 5.1960, 96.7778, ""),
-    ("K06", "Samalanga", "Bireuen", 5.0858, 96.3760, ""),
-    ("K07", "Bandar Baru", "Pidie Jaya", 5.1890, 96.0852, ""),
-    ("K08", "Meureudu", "Pidie Jaya", 5.2265, 96.2424, "titik KUA Kecamatan Meureudu (batas kecamatan tidak ada di OSM)"),
-    ("K09", "Indrapuri", "Aceh Besar", 5.4173, 95.4490, ""),
-    ("K10", "Kota Jantho", "Aceh Besar", 5.1877, 95.7155, ""),
+    ("K01", "Lhoksukon", "Aceh Utara", 5.0145, 97.3593, "100% wilayah < 100 m"),
+    ("K02", "Dewantara", "Aceh Utara", 5.2400, 97.0074, "100% wilayah < 100 m"),
+    ("K03", "Peureulak Timur", "Aceh Timur", 4.7276, 97.8854, "100% wilayah < 100 m"),
+    ("K04", "Darul Aman", "Aceh Timur", 4.9714, 97.7021, "ibu kota kecamatan: Idi Cut; 100% wilayah < 100 m"),
+    ("K05", "Peusangan", "Bireuen", 5.1985, 96.7735, "100% wilayah < 100 m"),
+    ("K06", "Samalanga", "Bireuen", 5.1851, 96.3581, "hanya 22% wilayah < 100 m (median 600 m)"),
+    ("K07", "Bandar Baru", "Pidie Jaya", 5.2358, 96.0855, "45% wilayah < 100 m"),
+    ("K08", "Meureudu", "Pidie Jaya", 5.2228, 96.2331, "22% wilayah < 100 m"),
+    ("K09", "Indrapuri", "Aceh Besar", 5.4205, 95.4538, "48% wilayah < 100 m"),
+    ("K10", "Kota Jantho", "Aceh Besar", 5.2992, 95.5940, "hanya 5% wilayah < 100 m (median 654 m); titik = sekitar kota Jantho"),
 ]
 KOLOM_BULANAN = ["id_lokasi", "tahun", "bulan", "curah_hujan", "suhu_rata_rata", "suhu_maksimal", "suhu_minimum",
                  "kelembaban_rata_rata", "lama_penyinaran"]
