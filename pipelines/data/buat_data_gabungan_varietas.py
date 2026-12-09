@@ -171,6 +171,7 @@ def main() -> None:
              "drainase", "ketinggian_tempat", "elevasi_mdpl", "resiko_bencana_hama",
              "musim_tanam", "target_komoditas", "target_varietas"]
     d = d[kolom].sort_values(["id_lokasi", "tanggal"]).reset_index(drop=True)
+    d["curah_hujan"] = d["curah_hujan"].round(2)  # CHIRPS asli bertipe float panjang; dibulatkan setelah skor dihitung
     assert len(d) == len(cuaca) and not d.isna().any().any()
 
     d.to_csv(os.path.join(OUT, "dataset_gabungan_harian.csv"), index=False)
