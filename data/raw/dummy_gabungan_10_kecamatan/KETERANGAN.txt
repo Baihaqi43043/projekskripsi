@@ -25,21 +25,38 @@ Label      musim_tanam (MT I = Okt-Mar, MT II = Apr-Sep), target_komoditas, targ
 
 CARA LABEL DIBUAT
 Untuk setiap kecamatan dan musim tanam, ke-10 varietas diberi skor:
-  skor = 100 x s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10 x s_hama^0,10 x s_hasil^0,05 + noise (sd 2)
-  s_air      kebutuhan air (Tinggi 230 / Sedang 160 / Rendah 110 mm per bulan) vs rata-rata hujan bulanan musim itu
+  skor = 100 x s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10 x s_hama^0,10 x s_hasil^0,05
+             x s_pola^0,05 + noise (sd 2)
+  s_air      kebutuhan air (Tinggi 230 / Sedang 160 / Rendah 110 mm per bulan) vs rata-rata hujan bulanan musim itu;
+             padi sawah mendapat tambahan irigasi 30 mm/bulan
   s_suhu     suhu optimum komoditas vs rata-rata suhu musim itu
   s_ph       pH optimum (Padi 5,8; Jagung 6,2; Kedelai 6,4) vs pH tanah
   s_hara     kecukupan N, P, K terhadap kebutuhan komoditas
   s_drainase drainase rusak menurunkan jagung & kedelai; padi toleran
   s_hama     risiko hama tinggi menurunkan varietas yang ketahanannya "Sedang"
   s_hasil    potensi hasil relatif di dalam komoditasnya
+  s_pola     pola tanam setempat = porsi luas panen komoditas di kabupaten itu, dihaluskan (+0,10) dan dibagi porsi
+             terbesar. Sumber: Distanbun Aceh, "Kompilasi Data ATAP Tanaman Pangan & Hortikultura 2024"
+             (Tabel 2.1 padi [KSA BPS], 2.11 jagung, 2.16 kedelai). Luas panen 2024 (ha):
+               Kabupaten     Padi     Jagung  Kedelai   porsi padi
+               Aceh Utara    61.388   5.429   4.099     87%
+               Aceh Timur    28.474   1.206      52     96%
+               Bireuen       26.386   8.062     113     76%
+               Pidie Jaya    15.205   2.285     106     86%
+               Aceh Besar    34.411   1.664     412     94%
+               Prov. Aceh   301.195  58.923   5.049     82%  (jagung 16%, kedelai 1,4%)
 Varietas dengan skor tertinggi = target_varietas, dan berlaku untuk SEMUA hari di musim itu.
 (Berbeda dengan DatasetVarietas.csv yang labelnya bisa berganti setiap beberapa hari.)
 
 SEBARAN LABEL (210 kecamatan-musim)
-Komoditas: Padi 87, Kedelai 90, Jagung 33. MT I (hujan) didominasi padi (61/110), MT II (kemarau) didominasi kedelai (68/100).
-Varietas : Grobogan 72, Inpari-42 47, Pioneer P-27 17, Ciherang 14, Inpari-32 14, IR64 12, Anjasmoro 12, NK-212 12,
-           Argomulyo 6, BISI-18 4. Grobogan dominan karena satu-satunya varietas berkebutuhan air "Rendah".
+Komoditas: Padi 172 (82%), Jagung 23 (11%), Kedelai 15 (7%) - padi dominan seperti kenyataan di Aceh.
+           Kedelai sengaja sedikit lebih banyak dari kenyataan (1-3%) agar ketiga varietas kedelai tetap punya contoh.
+Musim    : MT I  padi 87, jagung 20, kedelai 3;  MT II padi 85, jagung 3, kedelai 12.
+Varietas : Inpari-42 110, Inpari-32 26, Ciherang 21, Pioneer P-27 19, IR64 15, Grobogan 12, NK-212 3, Anjasmoro 2,
+           Argomulyo 1, BISI-18 1. Inpari-42 dominan karena potensi hasil tertinggi dan kebutuhan air "Sedang".
+Per kabupaten, palawija paling banyak di Aceh Besar (21 dari 42, terutama Kota Jantho: tanah dummy berpasir pH 6,8),
+padahal data riil Aceh Besar 94% padi dan Bireuen paling banyak jagung. Ini akibat tanah dummy; akan berubah
+bila tanah diganti data riil.
 
 CATATAN PEMAKAIAN
 - Label ditentukan oleh cuaca SELAMA musim itu. Untuk model peramalan (mis. Hybrid LSTM-RF), masukan model harus

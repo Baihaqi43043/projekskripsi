@@ -11,13 +11,15 @@ dengan perbaikan: label berlaku untuk SATU MUSIM TANAM, tidak berganti harian.
                    (tanpa if-else yang memilih varietas); varietas dengan skor tertinggi menjadi target_varietas.
                    Musim tanam: MT I = Okt-Mar (rendeng), MT II = Apr-Sep (gadu).
 
-Skor = 100 × s_air^0,30 × s_suhu^0,15 × s_ph^0,15 × s_hara^0,15 × s_drainase^0,10 × s_hama^0,10 × s_hasil^0,05 + noise
-  s_air     kebutuhan air varietas vs rata-rata hujan bulanan musim itu
+Skor = 100 × s_air^0,30 × s_suhu^0,15 × s_ph^0,15 × s_hara^0,15 × s_drainase^0,10 × s_hama^0,10 × s_hasil^0,05
+            × s_pola^0,05 + noise
+  s_air     kebutuhan air varietas vs rata-rata hujan bulanan musim itu (+30 mm/bulan irigasi untuk padi sawah)
   s_suhu    suhu optimum komoditas vs rata-rata suhu musim itu
   s_ph      pH optimum komoditas vs pH tanah
   s_hara    kecukupan N, P, K tanah terhadap kebutuhan komoditas
   s_drainase, s_hama  kondisi lahan vs komoditas & ketahanan hama varietas
   s_hasil   potensi hasil relatif di dalam komoditasnya (pemecah seri antar-varietas sejenis)
+  s_pola    pola tanam setempat: porsi luas panen komoditas di kabupaten itu (Distanbun Aceh, ATAP 2024)
 Semua angka optimum adalah ASUMSI dan wajib divalidasi pakar.
 
 Output (data/raw/dummy_gabungan_10_kecamatan/):
@@ -67,7 +69,23 @@ DRAINASE = {("Padi", "Baik"): 0.95, ("Padi", "Rusak"): 1.0, ("Jagung", "Baik"): 
             ("Kedelai", "Baik"): 1.0, ("Kedelai", "Rusak"): 0.55}
 RISIKO = {"Rendah": 0.0, "Sedang": 1.0, "Tinggi": 2.0}
 TAHAN = {"Tahan": 1.0, "Sedang": 0.5}
-BOBOT = {"s_air": 0.30, "s_suhu": 0.15, "s_ph": 0.15, "s_hara": 0.15, "s_drainase": 0.10, "s_hama": 0.10, "s_hasil": 0.05}
+BOBOT = {"s_air": 0.30, "s_suhu": 0.15, "s_ph": 0.15, "s_hara": 0.15, "s_drainase": 0.10, "s_hama": 0.10, "s_hasil": 0.05,
+         "s_pola": 0.05}
+
+# Sawah di 10 kecamatan ini sebagian besar beririgasi: air irigasi (mm/bulan) ditambahkan ke hujan untuk padi saja.
+IRIGASI_PADI = 30.0
+
+# Pola tanam setempat: luas panen 2024 (ha) per kabupaten, Distanbun Aceh "Kompilasi Data ATAP TPH 2024"
+# (Tabel 2.1 padi KSA BPS, Tabel 2.11 jagung, Tabel 2.16 kedelai). Dipakai sebagai s_pola = porsi komoditas
+# di kabupaten itu (dihaluskan, relatif terhadap komoditas terbesar), supaya sebaran label mengikuti kenyataan.
+LUAS_PANEN_2024 = {
+    "Aceh Utara": {"Padi": 61388.4, "Jagung": 5429.0, "Kedelai": 4099.0},
+    "Aceh Timur": {"Padi": 28474.4, "Jagung": 1206.0, "Kedelai": 52.0},
+    "Bireuen":    {"Padi": 26385.8, "Jagung": 8061.5, "Kedelai": 113.0},
+    "Pidie Jaya": {"Padi": 15204.8, "Jagung": 2285.0, "Kedelai": 106.0},
+    "Aceh Besar": {"Padi": 34410.6, "Jagung": 1664.1, "Kedelai": 412.0},
+}
+POLA_HALUS = 0.10  # porsi minimum agar komoditas kecil tetap bisa terpilih bila kondisi musim sangat cocok
 
 
 def _angka(teks: str) -> float:
@@ -132,7 +150,8 @@ def skor_musim(cuaca: pd.DataFrame, tanah: pd.DataFrame) -> pd.DataFrame:
     suhu = np.array([SUHU_OPT[k] for k in df["komoditas"]])
     ph = np.array([PH_OPT[k] for k in df["komoditas"]])
     perlu = np.array([HARA_PERLU[k] for k in df["komoditas"]])
-    df["s_air"] = gauss(df["hujan_bulanan_musim"], air[:, 0], air[:, 1])
+    air_tersedia = df["hujan_bulanan_musim"] + np.where(df["komoditas"] == "Padi", IRIGASI_PADI, 0.0)
+    df["s_air"] = gauss(air_tersedia, air[:, 0], air[:, 1])
     df["s_suhu"] = gauss(df["suhu_musim"], suhu[:, 0], suhu[:, 1])
     df["s_ph"] = gauss(df["ph_tanah"], ph[:, 0], ph[:, 1])
     cukup = np.minimum(1.0, df[["nitrogen_mg_kg", "fosfor_mg_kg", "kalium_mg_kg"]].to_numpy() / perlu)
@@ -141,17 +160,21 @@ def skor_musim(cuaca: pd.DataFrame, tanah: pd.DataFrame) -> pd.DataFrame:
     df["s_hama"] = 1.0 - 0.15 * df["resiko_bencana_hama"].map(RISIKO) * (1 - df["ketahanan_hama"].map(TAHAN))
     df["s_hama"] -= 0.03 * df["resiko_bencana_hama"].map(RISIKO)
     df["s_hasil"] = df["hasil_relatif"]
+    porsi = pd.DataFrame(LUAS_PANEN_2024).T
+    porsi = porsi.div(porsi.sum(axis=1), axis=0) + POLA_HALUS
+    porsi = porsi.div(porsi.max(axis=1), axis=0)
+    df["s_pola"] = [porsi.loc[k, c] for k, c in zip(df["kabupaten"], df["komoditas"])]
     skor = 100.0 * np.prod([df[k] ** w for k, w in BOBOT.items()], axis=0)
     df["skor_kecocokan"] = np.clip(skor + rng.normal(0, 2.0, len(df)), 0, 100).round(2)
     df["peringkat"] = df.groupby(["id_lokasi", "musim_tanam"])["skor_kecocokan"].rank(
         ascending=False, method="first").astype(int)
     kolom = ["id_lokasi", "kecamatan", "musim_tanam", "hari", "hujan_bulanan_musim", "suhu_musim", "id_varietas",
              "nama_varietas", "komoditas", "kebutuhan_air", "ketahanan_hama", "s_air", "s_suhu", "s_ph", "s_hara",
-             "s_drainase", "s_hama", "s_hasil", "skor_kecocokan", "peringkat"]
+             "s_drainase", "s_hama", "s_hasil", "s_pola", "skor_kecocokan", "peringkat"]
     out = df[kolom].copy()
     out[["hujan_bulanan_musim", "suhu_musim"]] = out[["hujan_bulanan_musim", "suhu_musim"]].round(2)
-    out[["s_air", "s_suhu", "s_ph", "s_hara", "s_drainase", "s_hama", "s_hasil"]] = out[
-        ["s_air", "s_suhu", "s_ph", "s_hara", "s_drainase", "s_hama", "s_hasil"]].round(4)
+    s_kol = [k for k in BOBOT]
+    out[s_kol] = out[s_kol].round(4)
     return out.sort_values(["id_lokasi", "musim_tanam", "peringkat"]).reset_index(drop=True)
 
 
