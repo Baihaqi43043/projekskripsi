@@ -20,7 +20,7 @@ const TEKS = {
     kicker: "E17 · Random Forest",
     judul: "Varietas untuk musim tanam berikutnya, dari ringkasan cuaca dan tanah",
     lead: "Cuaca 90 hari sebelum musim diringkas menjadi angka-angka sederhana (rata-rata, sebaran, jumlah hujan, tiga periode 30 hari). Bersama data tanah, angka itu masuk ke 500 pohon keputusan yang memilih varietas.",
-    langkah: ["<b>Masukan</b> — 40 ringkasan cuaca + 11 fitur tanah + jenis musim", "<b>Random Forest</b> — 500 pohon, dipilih di data validasi", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
+    langkah: ["<b>Masukan</b> — 44 ringkasan cuaca 90 hari + 11 fitur tanah + jenis musim", "<b>Random Forest</b> — 500 pohon, dipilih di data validasi", "<b>Keluaran</b> — peluang tiap varietas, Top-3"],
   },
   hybrid: {
     kicker: "E18 · LSTM + Random Forest",
