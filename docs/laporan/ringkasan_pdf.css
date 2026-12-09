@@ -1,7 +1,7 @@
 @page {
   size: A4;
   margin: 20mm 19mm 20mm 19mm;
-  @bottom-left { content: "Ringkasan hasil penelitian · Hybrid LSTM–RF · 10 kecamatan Aceh"; font: 7.5pt "IBM Plex Sans", sans-serif; color: #8a8f87; }
+  @bottom-left { content: "Ringkasan hasil penelitian · Hibrida LSTM–RF · 10 kecamatan Aceh"; font: 7.5pt "IBM Plex Sans", sans-serif; color: #8a8f87; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "IBM Plex Mono", monospace; color: #8a8f87; }
 }
 @page :first { @bottom-left { content: none; } }
@@ -23,7 +23,8 @@ p { margin: 0 0 7pt; orphans: 3; widows: 3; }
 ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
 li { margin-bottom: 4pt; }
 
-.pokok { background: #f4f1ea; border-left: 2.5pt solid #2d5b3f; padding: 10pt 14pt 6pt; break-inside: avoid; }
+.pokok { background: #f4f1ea; border-left: 2.5pt solid #2d5b3f; padding: 10pt 14pt 6pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pokok li { break-inside: avoid; }
 .pokok h2 { margin-top: 0; }
 .pokok li { margin-bottom: 5pt; }
 
@@ -45,7 +46,6 @@ section { break-inside: auto; }
 table.kode td:first-child { width: 22%; color: #5b625c; }
 table.kode td.mono { font-size: 7.4pt; }
 th.num { font-family: inherit; font-size: 7.6pt; }
-.pokok + section { break-before: page; }
 .lampiran table { margin-bottom: 8pt; }
 .model4 { margin-bottom: 14pt; }
 .model4 h2 { margin-top: 0; }
