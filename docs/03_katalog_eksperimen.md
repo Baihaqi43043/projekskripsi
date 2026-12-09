@@ -29,10 +29,14 @@ mutlak, "normal" = tanpa bulan tanam yang masa tanamnya kena hujan ekstrem Novem
 | [E12](#e12) | Prediksi hasil & umur panen | D | Aktif (web) | Umur: MAE ±1,7 hari; hasil: Hybrid belum mengalahkan tebakan |
 | [E13](#e13) | Hasil panen dengan cuaca biasa | D | Aktif (web) | Cuaca biasa mengalahkan Hybrid 32 dimensi |
 | [E14](#e14) | Kenapa RF saja unggul | D | Aktif | Bukan karena kurang informasi; LSTM overfit & sulit menangkap interaksi |
+| [E15](#e15) | LSTM prediksi cuaca, 10 kecamatan | E | Aktif | LSTM anomali ≈ klimatologi; cuaca 1 musim ke depan sulit dikalahkan rata-rata kalender |
+| [E16](#e16) | LSTM prediksi varietas, 10 kecamatan | E | Aktif | Acc 72% (berjalan), sedikit di bawah tebakan "kebiasaan kecamatan" 73% |
+| [E17](#e17) | RF prediksi varietas, 10 kecamatan | E | Aktif | Acc 74%, Top-3 93%; batas atas dengan cuaca sempurna hanya 77% |
 
 Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = cuaca harian Rahmat
 (`pipelines/cuaca_harian/`), **C** = klasifikasi sesuai proposal (`pipelines/klasifikasi_proposal/`),
-**D** = many-to-many varietas (`pipelines/varietas/`).
+**D** = many-to-many varietas (`pipelines/varietas/`), **E** = dataset gabungan 10 kecamatan
+(`pipelines/gabungan/`, data `data/raw/dummy_gabungan_10_kecamatan/`).
 
 ---
 
@@ -269,6 +273,75 @@ Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = c
   sehingga 32 fitur mudah dihafal, (2) interaksi iklim × kebutuhan varietas lebih mudah ditangkap dari satu kolom
   yang jelas, (3) data dummy dibangun dari rata-rata. Usulan lanjutan: beri RF keduanya, mampatkan vektor (PCA 4–8),
   latih LSTM meramal iklim 3–4 bulan, data iklim lebih detail.
+- **Status:** aktif.
+
+<a id="e15"></a>
+## E15 — LSTM prediksi cuaca (10 kecamatan, 2016–2025)
+
+- **Tujuan:** meramal parameter cuaca satu musim tanam ke depan, untuk nanti dipakai sebagai input RF (gabungan).
+- **Cara:** input cuaca harian 90 hari (6 parameter + sin/cos hari + one-hot kecamatan), arsitektur proposal
+  128→64→32, keluaran 6 blok × 30 hari × 6 parameter (hujan = jumlah per 30 hari, lainnya rata-rata).
+  Dua varian: *langsung* dan *anomali* (klimatologi + koreksi LSTM); dipilih di validasi. Train: ramalan yang
+  berakhir ≤ Sep 2023; val: Okt 2023–Sep 2024; test: awal ramalan Okt 2024–Jul 2025 (2.780 ramalan). 3 seed.
+- **Perintah:** `python -m pipelines.gabungan.e15_lstm_cuaca`
+- **Hasil (MAE test, rata-rata 6 blok):**
+
+  | Parameter | LSTM langsung | LSTM anomali | Klimatologi | Persistence |
+  |---|---|---|---|---|
+  | Curah hujan (mm/30 hari) | 43,2 | **40,9** | 41,3 | 90,6 |
+  | Suhu rata-rata (°C) | 0,35 | 0,36 | **0,34** | 0,72 |
+  | Suhu maks (°C) | 0,47 | 0,47 | **0,45** | 1,08 |
+  | Suhu min (°C) | 0,26 | 0,29 | **0,25** | 0,49 |
+  | Kelembaban (%) | 1,98 | **1,79** | 1,87 | 3,46 |
+  | Penyinaran (jam/hari) | 0,65 | **0,57** | 0,59 | 1,35 |
+
+- **Kesimpulan:** varian anomali (terpilih) setara klimatologi: sedikit lebih baik untuk hujan, kelembaban,
+  penyinaran; sedikit lebih buruk untuk suhu. Prakiraan di setiap awal musim disimpan di
+  `data/processed/gabungan/prakiraan_musim_lstm.csv` untuk tahap gabungan LSTM + RF.
+- **Folder:** `results/eksperimen/E15_lstm_cuaca/`
+- **Status:** aktif.
+
+<a id="e16"></a>
+## E16 — LSTM prediksi varietas per kecamatan & musim
+
+- **Tujuan:** memprediksi varietas unggulan untuk kecamatan X pada musim tanam Y, sebelum musim dimulai.
+- **Cara:** input urutan 90 hari sebelum musim × 20 kolom (cuaca harian + tanah + jenis musim), arsitektur
+  proposal, augmentasi geser jendela 0–28 hari (train saja), early stopping di validasi lalu dilatih ulang di
+  train+val. 5 seed. Evaluasi: test utama (MT I 2024/2025 + MT II 2025, n = 20) dan **evaluasi berjalan**
+  2020–2025 (tiap tahun diuji dengan model yang hanya melihat tahun sebelumnya, n = 120).
+- **Perintah:** `python -m pipelines.gabungan.e16_lstm_varietas`
+- **Hasil:** lihat tabel gabungan di E17.
+- **Kesimpulan:** LSTM belum mengalahkan tebakan "varietas yang biasa menang di kecamatan & musim itu"; antar-seed
+  cukup bervariasi (sd Acc 0,02–0,05).
+- **Folder:** `results/eksperimen/E16_lstm_varietas/`
+- **Status:** aktif.
+
+<a id="e17"></a>
+## E17 — Random Forest prediksi varietas per kecamatan & musim
+
+- **Tujuan:** sama dengan E16, memakai Random Forest.
+- **Cara:** ringkasan cuaca 90 hari sebelum musim (rata-rata, sd, min, maks, 3 blok 30 hari, total & hari hujan)
+  + tanah + jenis musim. Tuning 16 kombinasi di validasi, dilatih ulang di train+val, 5 seed. Pembanding:
+  RF tanpa cuaca, dan **batas atas** RF yang diberi cuaca AKTUAL selama musim (bocor, hanya diagnostik).
+- **Perintah:** `python -m pipelines.gabungan.e17_rf_varietas`
+- **Hasil evaluasi berjalan 2020–2025 (n = 120, rata-rata 5 seed):**
+
+  | Model | Acc | F1 (m) | F1 (w) | Top-3 | Komoditas tepat |
+  |---|---|---|---|---|---|
+  | Mayoritas global | 0,600 | 0,083 | 0,450 | 0,775 | 0,825 |
+  | Mayoritas per kecamatan | 0,700 | 0,285 | 0,635 | 0,942 | 0,858 |
+  | Mayoritas per kecamatan & jenis musim | 0,733 | 0,448 | 0,710 | 0,900 | 0,867 |
+  | E16 LSTM | 0,722 | 0,404 | 0,689 | 0,898 | **0,873** |
+  | **E17 RF** | **0,742** | **0,462** | 0,709 | 0,930 | 0,863 |
+  | RF tanpa cuaca | 0,683 | 0,445 | 0,685 | 0,933 | 0,825 |
+  | Batas atas: RF + cuaca aktual musim (bocor) | 0,767 | 0,442 | 0,718 | 0,958 | 0,888 |
+
+  Test utama (n = 20): RF 0,80; LSTM 0,77; mayoritas per kecamatan & musim 0,85 — selisih 1 sampel = 5%,
+  jadi evaluasi berjalan yang dipakai sebagai acuan.
+- **Kesimpulan:** label dummy ini sebagian besar ditentukan kecamatan (adopsi varietas & tanah). Cuaca
+  sebelum musim menaikkan RF dari 68% ke 74%; bahkan cuaca musim yang diketahui sempurna hanya memberi 77%.
+  Artinya RF gabungan dengan prakiraan LSTM (E15) paling banyak bisa menambah ±2–3 poin akurasi.
+- **Folder:** `results/eksperimen/E17_rf_varietas/`
 - **Status:** aktif.
 
 ## Status reproduksi (diuji 27 Nov 2026)

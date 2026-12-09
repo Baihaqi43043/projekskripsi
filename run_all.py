@@ -52,6 +52,11 @@ LANGKAH = [
     ("E06", "Analisis: batas label dummy", SEMUA, "pipelines.analisis.e06_batas_label_dummy", []),
     ("E07", "Analisis: per bulan vs per musim", LIMA, "pipelines.analisis.e07_bulan_vs_musim", []),
     ("E14", "Analisis: isi informasi vektor LSTM", SEMUA, "pipelines.analisis.e14_isi_informasi_lstm", []),
+    # Jalur E: dataset gabungan 10 kecamatan (cuaca multisumber + tanah + varietas Tabel 3.7), 2016-2025
+    ("DATA", "Dataset gabungan 10 kecamatan", SEMUA, "pipelines.data.buat_data_gabungan_varietas", []),
+    ("E15", "LSTM prediksi cuaca 10 kecamatan", SEMUA, "pipelines.gabungan.e15_lstm_cuaca", []),
+    ("E16", "LSTM prediksi varietas 10 kecamatan", SEMUA, "pipelines.gabungan.e16_lstm_varietas", []),
+    ("E17", "RF prediksi varietas 10 kecamatan", SEMUA, "pipelines.gabungan.e17_rf_varietas", []),
 ]
 
 # nama folder di results/eksperimen/ untuk tiap kode
@@ -60,6 +65,7 @@ FOLDER = {
     "E07": "E07_bulan_vs_musim", "E08": "E08_fitur_harian_cara_b", "E09": "E09_proposal_20_lokasi",
     "E10": "E10_rf_kecocokan_varietas", "E11": "E11_lstm_harian_untuk_rf", "E12": "E12_prediksi_hasil_umur",
     "E13": "E13_hasil_panen_cuaca_biasa", "E14": "E14_isi_informasi_lstm", "DATA": "_data",
+    "E15": "E15_lstm_cuaca", "E16": "E16_lstm_varietas", "E17": "E17_rf_varietas",
 }
 
 

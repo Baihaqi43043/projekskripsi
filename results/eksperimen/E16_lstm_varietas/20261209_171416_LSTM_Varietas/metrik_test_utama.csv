@@ -1,0 +1,6 @@
+"model (test utama: MT I 2024/2025 + MT II 2025, n=20)",accuracy,f1_macro,f1_weighted,top3_accuracy,komoditas_tepat
+Mayoritas global (selalu varietas terbanyak),0.7,0.1373,0.5765,0.8,0.85
+Mayoritas per kecamatan,0.8,0.3707,0.7833,1.0,0.9
+Mayoritas per kecamatan & jenis musim,0.85,0.6984,0.8722,1.0,0.95
+LSTM (cuaca harian 90 hari sebelum + tanah + musim),0.77,0.4592,0.763,0.94,0.9
+LSTM (cuaca harian 90 hari sebelum + tanah + musim) (sd antar seed),0.051,0.1317,0.0499,0.049,0.0

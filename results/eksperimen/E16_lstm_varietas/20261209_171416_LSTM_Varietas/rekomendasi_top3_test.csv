@@ -1,0 +1,21 @@
+id_lokasi,kecamatan,musim_tanam,target_varietas,rekomendasi_1,prob_1,rekomendasi_2,prob_2,rekomendasi_3,prob_3
+K01,Lhoksukon,MT I 2024/2025,Ciherang,Ciherang,0.633,Inpari-42,0.128,Argomulyo,0.09
+K02,Dewantara,MT I 2024/2025,Ciherang,Ciherang,0.423,IR64,0.376,Inpari-32,0.12
+K03,Peureulak Timur,MT I 2024/2025,Ciherang,Ciherang,0.94,IR64,0.02,Pioneer P-27,0.014
+K04,Darul Aman,MT I 2024/2025,Ciherang,Ciherang,0.599,Inpari-42,0.142,Argomulyo,0.093
+K05,Peusangan,MT I 2024/2025,Ciherang,Ciherang,0.95,IR64,0.022,Pioneer P-27,0.011
+K06,Samalanga,MT I 2024/2025,Ciherang,Ciherang,0.828,IR64,0.11,Pioneer P-27,0.027
+K07,Bandar Baru,MT I 2024/2025,Ciherang,Ciherang,0.455,IR64,0.36,Inpari-32,0.104
+K08,Meureudu,MT I 2024/2025,Inpari-32,Inpari-32,0.512,IR64,0.362,Ciherang,0.063
+K09,Indrapuri,MT I 2024/2025,Ciherang,Ciherang,0.515,Inpari-42,0.176,Argomulyo,0.097
+K10,Kota Jantho,MT I 2024/2025,BISI-18,Anjasmoro,0.459,BISI-18,0.45,Inpari-42,0.058
+K01,Lhoksukon,MT II 2025,Ciherang,Ciherang,0.635,Inpari-42,0.128,Argomulyo,0.089
+K02,Dewantara,MT II 2025,Argomulyo,Ciherang,0.785,IR64,0.142,Pioneer P-27,0.031
+K03,Peureulak Timur,MT II 2025,Ciherang,Ciherang,0.942,IR64,0.02,Pioneer P-27,0.014
+K04,Darul Aman,MT II 2025,Ciherang,Ciherang,0.906,Argomulyo,0.024,Pioneer P-27,0.021
+K05,Peusangan,MT II 2025,Ciherang,Ciherang,0.95,IR64,0.022,Pioneer P-27,0.011
+K06,Samalanga,MT II 2025,Ciherang,Ciherang,0.942,IR64,0.023,Pioneer P-27,0.013
+K07,Bandar Baru,MT II 2025,Ciherang,Ciherang,0.79,IR64,0.133,Pioneer P-27,0.032
+K08,Meureudu,MT II 2025,Inpari-32,Inpari-32,0.514,IR64,0.361,Ciherang,0.063
+K09,Indrapuri,MT II 2025,Inpari-42,Ciherang,0.512,Inpari-42,0.178,Argomulyo,0.097
+K10,Kota Jantho,MT II 2025,Anjasmoro,Anjasmoro,0.46,BISI-18,0.449,Inpari-42,0.058

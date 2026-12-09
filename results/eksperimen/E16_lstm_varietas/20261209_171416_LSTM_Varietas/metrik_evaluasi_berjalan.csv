@@ -1,0 +1,6 @@
+"model (evaluasi berjalan 2020-2025, n=120)",accuracy,f1_macro,f1_weighted,top3_accuracy,komoditas_tepat
+Mayoritas global (selalu varietas terbanyak),0.6,0.0833,0.45,0.775,0.825
+Mayoritas per kecamatan,0.7,0.2854,0.6345,0.9417,0.8583
+Mayoritas per kecamatan & jenis musim,0.7333,0.4478,0.71,0.9,0.8667
+LSTM (cuaca harian 90 hari sebelum + tanah + musim),0.7217,0.4041,0.6888,0.8983,0.8733
+LSTM (cuaca harian 90 hari sebelum + tanah + musim) (sd antar seed),0.0187,0.04,0.0215,0.0162,0.0097

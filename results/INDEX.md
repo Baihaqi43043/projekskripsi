@@ -19,6 +19,9 @@ Riwayat semua run (satu baris per run) ada di `experiment_history.csv`; ringkasa
 | `E12_prediksi_hasil_umur/` | `20261125_012952_RF_HASIL_Hybrid`, `20261125_013424_RF_UMUR_Hybrid`, `*_Harian1` | metrik hasil & umur | Aktif (web) |
 | `E13_hasil_panen_cuaca_biasa/` | `20261125_021218_RF_HASIL_Cuaca` | metrik C1–C3 | Aktif (web) |
 | `E14_isi_informasi_lstm/` | analisis | `hasil_analisis.txt` | Aktif |
+| `E15_lstm_cuaca/` | `20261209_171328_LSTM_Cuaca` | MAE per parameter & blok vs klimatologi/persistence, kurva loss | Aktif |
+| `E16_lstm_varietas/` | `20261209_171416_LSTM_Varietas` | metrik test utama + evaluasi berjalan, akurasi per tahun, Top-3 | Aktif |
+| `E17_rf_varietas/` | `20261209_170858_RF_Varietas` | metrik + batas atas, importance, rekomendasi Top-3 | Aktif |
 | `cuaca_harian/` | – | prediksi Jan–Mar 2025 jalur Rahmat + grafik | Jalur B |
 
 Run baru otomatis masuk ke folder sesuai variabel lingkungan `EKSPERIMEN` (diatur oleh `run_all.py`);

@@ -1,0 +1,7 @@
+,satuan,LSTM langsung,LSTM anomali,Klimatologi,Persistence,LSTM langsung sd_seed,LSTM langsung vs klim %,LSTM anomali sd_seed,LSTM anomali vs klim %
+curah_hujan,mm/30 hari,43.194,40.925,41.316,90.638,1.304,-4.545,0.843,0.947
+suhu_rata_rata,°C,0.353,0.364,0.339,0.716,0.018,-4.11,0.01,-7.262
+suhu_maksimal,°C,0.472,0.474,0.454,1.08,0.035,-3.969,0.013,-4.427
+suhu_minimum,°C,0.258,0.289,0.251,0.491,0.012,-2.732,0.009,-15.251
+kelembaban_rata_rata,%,1.977,1.791,1.868,3.464,0.057,-5.875,0.021,4.075
+lama_penyinaran,jam/hari,0.646,0.571,0.593,1.353,0.017,-9.009,0.003,3.688

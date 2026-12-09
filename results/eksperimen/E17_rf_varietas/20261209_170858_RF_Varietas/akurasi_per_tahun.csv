@@ -1,0 +1,7 @@
+tahun uji (accuracy),Mayoritas global (selalu varietas terbanyak),Mayoritas per kecamatan,Mayoritas per kecamatan & jenis musim,RF (cuaca 90 hari sebelum + tanah + musim),"RF (tanah + musim saja, tanpa cuaca)",Batas atas: RF + cuaca AKTUAL musim (bocor)
+uji 2019/2020,0.45,0.5,0.55,0.55,0.55,0.59
+uji 2020/2021,0.7,0.8,0.8,0.83,0.65,0.83
+uji 2021/2022,0.7,0.85,0.9,0.89,0.9,0.95
+uji 2022/2023,0.4,0.5,0.65,0.68,0.65,0.63
+uji 2023/2024,0.65,0.75,0.65,0.7,0.5,0.8
+uji 2024/2025,0.7,0.8,0.85,0.8,0.85,0.8

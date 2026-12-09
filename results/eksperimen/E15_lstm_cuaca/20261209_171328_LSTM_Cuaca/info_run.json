@@ -1,0 +1,28 @@
+{
+  "window_hari": 90,
+  "blok_hari": 30,
+  "n_blok": 6,
+  "seeds": [
+    42,
+    7,
+    123
+  ],
+  "stride_train": 3,
+  "n_train": 8537,
+  "n_val": 1870,
+  "n_test": 2780,
+  "epoch_terbaik": {
+    "LSTM langsung s42": 5,
+    "LSTM langsung s7": 4,
+    "LSTM langsung s123": 16,
+    "LSTM anomali s42": 2,
+    "LSTM anomali s7": 5,
+    "LSTM anomali s123": 4
+  },
+  "varian_terpilih": "LSTM anomali",
+  "mae_val_relatif": {
+    "LSTM langsung": 1.1421,
+    "LSTM anomali": 1.0089
+  },
+  "durasi_detik": 525.3
+}
