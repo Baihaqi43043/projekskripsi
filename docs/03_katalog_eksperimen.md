@@ -32,6 +32,7 @@ mutlak, "normal" = tanpa bulan tanam yang masa tanamnya kena hujan ekstrem Novem
 | [E15](#e15) | LSTM prediksi cuaca, 10 kecamatan | E | Aktif | LSTM anomali ≈ klimatologi; cuaca 1 musim ke depan sulit dikalahkan rata-rata kalender |
 | [E16](#e16) | LSTM prediksi varietas, 10 kecamatan | E | Aktif | Acc 72% (berjalan), sedikit di bawah tebakan "kebiasaan kecamatan" 73% |
 | [E17](#e17) | RF prediksi varietas, 10 kecamatan | E | Aktif | Acc 74%, Top-3 93%; batas atas dengan cuaca sempurna hanya 77% |
+| [E18](#e18) | Hybrid: prakiraan cuaca LSTM → RF | E | Aktif | Versi ringkas (2 parameter) 74,8% ≈ batas atas; tapi klimatologi sama baiknya |
 
 Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = cuaca harian Rahmat
 (`pipelines/cuaca_harian/`), **C** = klasifikasi sesuai proposal (`pipelines/klasifikasi_proposal/`),
@@ -342,6 +343,41 @@ Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = c
   sebelum musim menaikkan RF dari 68% ke 74%; bahkan cuaca musim yang diketahui sempurna hanya memberi 77%.
   Artinya RF gabungan dengan prakiraan LSTM (E15) paling banyak bisa menambah ±2–3 poin akurasi.
 - **Folder:** `results/eksperimen/E17_rf_varietas/`
+- **Status:** aktif.
+
+<a id="e18"></a>
+## E18 — Hybrid: prakiraan parameter cuaca LSTM sebagai input Random Forest
+
+- **Tujuan:** menguji apakah parameter cuaca musim yang diramal LSTM (E15) menaikkan akurasi RF (E17).
+- **Cara:** prakiraan **pseudo-real-time**: untuk tiap awal musim Apr 2017 – Apr 2025 (17 kali) LSTM varian
+  anomali dilatih ulang hanya dengan data sebelum tanggal itu, lalu meramal 6 blok × 30 hari. Klimatologi juga
+  hanya dari data sebelumnya. Ramalan diringkas jadi parameter musim (hujan bulanan, suhu, kelembaban,
+  penyinaran, kering_akhir, hujan tiap blok) dan ditambahkan ke fitur E17. Musim MT II 2016 & MT I 2016/2017
+  tidak dipakai (belum ada 1 tahun riwayat), jadi RF dasar dihitung ulang pada musim yang sama.
+- **Perintah:** `python -m pipelines.gabungan.e18_hybrid_lstm_rf` (prakiraan disimpan di
+  `data/processed/gabungan/prakiraan_realtime.csv`; `--ulang` untuk melatih ulang 17 LSTM, ±4 menit).
+- **Kualitas prakiraan musim (170 kecamatan-musim):** MAE hujan bulanan LSTM 27,4 vs klimatologi 27,3 mm;
+  korelasi dengan aktual 0,78 vs 0,77; kelembaban & penyinaran LSTM lebih buruk. Epoch terbaik sering 1–2:
+  LSTM hampir tidak menemukan pola di luar rata-rata kalender.
+- **Hasil evaluasi berjalan 2020–2025 (n = 120, rata-rata 5 seed):**
+
+  | Model | Acc | F1 (m) | F1 (w) | Top-3 |
+  |---|---|---|---|---|
+  | Mayoritas per kecamatan & jenis musim | 0,733 | 0,464 | 0,717 | 0,900 |
+  | RF dasar (fitur E17) | 0,738 | 0,355 | 0,684 | 0,913 |
+  | RF + klimatologi (11 parameter) | 0,713 | 0,369 | 0,681 | 0,912 |
+  | Hybrid: RF + LSTM (11 parameter) | 0,708 | 0,323 | 0,669 | 0,910 |
+  | RF + klimatologi ringkas (2 parameter) | **0,752** | 0,420 | 0,701 | 0,913 |
+  | **Hybrid ringkas: RF + LSTM (2 parameter)** | 0,748 | **0,434** | **0,707** | 0,917 |
+  | Batas atas: RF + cuaca aktual musim | 0,753 | 0,386 | 0,697 | 0,923 |
+
+  Test utama (n = 20): Hybrid ringkas Acc 0,85, F1 (m) 0,698, Top-3 1,00; RF dasar 0,84 / 0,584 / 0,98.
+- **Kesimpulan:** menambah 11 parameter prakiraan justru menurunkan akurasi (terlalu banyak fitur
+  berisik untuk ±150 sampel). Versi ringkas (hujan musim + kering_akhir) menaikkan RF ±1 poin Acc dan ±8 poin
+  F1 macro, hampir menyamai batas atas. Namun klimatologi ringkas memberi hasil yang sama, jadi keuntungan itu
+  datang dari memberi tahu RF "musim seperti apa yang biasanya terjadi", bukan dari kemampuan LSTM meramal.
+  Selisih 1 poin ≈ 1 dari 120 sampel, belum bermakna secara statistik.
+- **Folder:** `results/eksperimen/E18_hybrid_lstm_rf/`
 - **Status:** aktif.
 
 ## Status reproduksi (diuji 27 Nov 2026)

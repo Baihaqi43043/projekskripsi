@@ -1,0 +1,16 @@
+"model (test utama: MT I 2024/2025 + MT II 2025, n=20)",accuracy,f1_macro,f1_weighted,top3_accuracy,komoditas_tepat
+Mayoritas global (selalu varietas terbanyak),0.7,0.1373,0.5765,0.8,0.85
+Mayoritas per kecamatan,0.8,0.3707,0.7833,1.0,0.9
+Mayoritas per kecamatan & jenis musim,0.8,0.6923,0.8423,1.0,0.9
+RF dasar (= E17: cuaca 90 hari + tanah + musim),0.84,0.5839,0.831,0.98,0.95
+RF dasar (= E17: cuaca 90 hari + tanah + musim) (sd antar seed),0.02,0.0573,0.0232,0.0245,0.0
+RF + parameter musim klimatologi,0.8,0.551,0.8,1.0,0.95
+RF + parameter musim klimatologi (sd antar seed),0.0,0.0,0.0,0.0,0.0
+Hybrid: RF + parameter musim prakiraan LSTM,0.8,0.551,0.8,1.0,0.95
+Hybrid: RF + parameter musim prakiraan LSTM (sd antar seed),0.0,0.0,0.0,0.0,0.0
+"RF + klimatologi ringkas (hujan, kering_akhir)",0.85,0.585,0.8365,0.98,0.95
+"RF + klimatologi ringkas (hujan, kering_akhir) (sd antar seed)",0.0,0.0567,0.0179,0.0245,0.0
+"Hybrid ringkas: RF + LSTM (hujan, kering_akhir)",0.85,0.6984,0.8722,1.0,0.95
+"Hybrid ringkas: RF + LSTM (hujan, kering_akhir) (sd antar seed)",0.0,0.0,0.0,0.0,0.0
+Batas atas: RF + cuaca AKTUAL musim (bocor),0.85,0.5567,0.8276,1.0,0.95
+Batas atas: RF + cuaca AKTUAL musim (bocor) (sd antar seed),0.0,0.0,0.0,0.0,0.0

@@ -1,0 +1,29 @@
+{
+  "awal_prakiraan": "2017-04-01",
+  "n_musim": 170,
+  "n_split_utama": {
+    "train": 130,
+    "val": 20,
+    "test": 20
+  },
+  "param_hybrid_split_utama": {
+    "max_depth": null,
+    "min_samples_leaf": 3,
+    "max_features": "sqrt",
+    "class_weight": null
+  },
+  "fitur_lstm": [
+    "lstm_hujan_bulanan_musim",
+    "lstm_suhu_musim",
+    "lstm_kelembaban_musim",
+    "lstm_penyinaran_musim",
+    "lstm_kering_akhir",
+    "lstm_hujan_b1",
+    "lstm_hujan_b2",
+    "lstm_hujan_b3",
+    "lstm_hujan_b4",
+    "lstm_hujan_b5",
+    "lstm_hujan_b6"
+  ],
+  "durasi_detik": 443.4
+}
