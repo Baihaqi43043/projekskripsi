@@ -1,0 +1,49 @@
+DATASET GABUNGAN HARIAN: CUACA + TANAH + VARIETAS, 10 KECAMATAN ACEH (1 Jan 2016 - 31 Des 2025)
+Dibuat oleh: python -m pipelines.data.buat_data_gabungan_varietas (9 Des 2026)
+Format meniru DatasetVarietas.csv: satu baris = satu kecamatan per hari, kolom tanah tetap, satu label.
+
+STATUS
+- Cuaca   : RIIL (estimasi satelit/reanalisis) dari data/raw/cuaca_10_kecamatan/
+- Tanah   : DUMMY (kisaran wajar, tetap per kecamatan, dibuat ulang persis sama)
+- Varietas: sesuai Tabel 3.7 proposal
+- Label   : DUMMY (skor kecocokan dari rumus asumsi; wajib divalidasi pakar sebelum dipakai untuk klaim)
+
+FILE
+dataset_gabungan_harian.csv    36.530 baris = 10 kecamatan x 3.653 hari
+skor_varietas_per_musim.csv    2.100 baris = 210 kecamatan-musim x 10 varietas (skor 0-100 dan peringkat)
+tanah_lokasi.csv               10 baris, fitur tanah per kecamatan
+varietas_tabel_3_7.csv         10 varietas Tabel 3.7
+
+KOLOM dataset_gabungan_harian.csv
+Identitas  tanggal (YYYY-MM-DD), id_lokasi (K01-K10), kecamatan, kabupaten
+Cuaca      curah_hujan (mm/hari, CHIRPS), suhu_rata_rata, suhu_maksimal, suhu_minimum (°C, ERA5-Land),
+           kelembaban_rata_rata (%, ERA5-Land), lama_penyinaran (jam/hari, ERA5)
+Tanah      tekstur_tanah (Pasir/Lanau/Lempung), ph_tanah (0-14), nitrogen_mg_kg, fosfor_mg_kg, kalium_mg_kg,
+(Tabel 3.2) karbon_organik_persen, drainase (Baik/Rusak), ketinggian_tempat (Dataran rendah/tinggi),
+           elevasi_mdpl (ketinggian grid ERA5-Land), resiko_bencana_hama (Rendah/Sedang/Tinggi)
+Label      musim_tanam (MT I = Okt-Mar, MT II = Apr-Sep), target_komoditas, target_varietas
+
+CARA LABEL DIBUAT
+Untuk setiap kecamatan dan musim tanam, ke-10 varietas diberi skor:
+  skor = 100 x s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10 x s_hama^0,10 x s_hasil^0,05 + noise (sd 2)
+  s_air      kebutuhan air (Tinggi 230 / Sedang 160 / Rendah 110 mm per bulan) vs rata-rata hujan bulanan musim itu
+  s_suhu     suhu optimum komoditas vs rata-rata suhu musim itu
+  s_ph       pH optimum (Padi 5,8; Jagung 6,2; Kedelai 6,4) vs pH tanah
+  s_hara     kecukupan N, P, K terhadap kebutuhan komoditas
+  s_drainase drainase rusak menurunkan jagung & kedelai; padi toleran
+  s_hama     risiko hama tinggi menurunkan varietas yang ketahanannya "Sedang"
+  s_hasil    potensi hasil relatif di dalam komoditasnya
+Varietas dengan skor tertinggi = target_varietas, dan berlaku untuk SEMUA hari di musim itu.
+(Berbeda dengan DatasetVarietas.csv yang labelnya bisa berganti setiap beberapa hari.)
+
+SEBARAN LABEL (210 kecamatan-musim)
+Komoditas: Padi 87, Kedelai 90, Jagung 33. MT I (hujan) didominasi padi (61/110), MT II (kemarau) didominasi kedelai (68/100).
+Varietas : Grobogan 72, Inpari-42 47, Pioneer P-27 17, Ciherang 14, Inpari-32 14, IR64 12, Anjasmoro 12, NK-212 12,
+           Argomulyo 6, BISI-18 4. Grobogan dominan karena satu-satunya varietas berkebutuhan air "Rendah".
+
+CATATAN PEMAKAIAN
+- Label ditentukan oleh cuaca SELAMA musim itu. Untuk model peramalan (mis. Hybrid LSTM-RF), masukan model harus
+  memakai cuaca SEBELUM musim dimulai agar tidak bocor; kalau tidak, akurasi akan terlalu tinggi.
+- Musim pertama (MT I 2015/2016: Jan-Mar 2016) dan terakhir (MT I 2025/2026: Okt-Des 2025) hanya sebagian.
+- Semua titik lokasi berada di dataran rendah (2-78 m), sehingga ketinggian_tempat selalu "Dataran rendah".
+- Tidak ada kolom kecepatan angin (WS2M) seperti di DatasetVarietas.csv, karena tidak termasuk parameter proposal.

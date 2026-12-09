@@ -1,0 +1,11 @@
+id_lokasi,kecamatan,kabupaten,tekstur_tanah,ph_tanah,nitrogen_mg_kg,fosfor_mg_kg,kalium_mg_kg,karbon_organik_persen,drainase,resiko_bencana_hama
+K01,Lhoksukon,Aceh Utara,Lanau,6.3,2216,32.5,256,1.02,Baik,Sedang
+K02,Dewantara,Aceh Utara,Pasir,6.3,1906,7.2,113,2.62,Rusak,Sedang
+K03,Peureulak Timur,Aceh Timur,Lempung,5.5,2471,24.1,168,2.18,Baik,Rendah
+K04,Darul Aman,Aceh Timur,Lanau,6.3,1609,25.1,221,1.01,Baik,Rendah
+K05,Peusangan,Bireuen,Pasir,5.0,1910,9.7,256,2.51,Rusak,Sedang
+K06,Samalanga,Bireuen,Pasir,5.3,1660,18.6,179,3.74,Baik,Sedang
+K07,Bandar Baru,Pidie Jaya,Pasir,6.1,1394,8.3,154,3.31,Rusak,Sedang
+K08,Meureudu,Pidie Jaya,Lanau,5.8,902,13.3,69,2.59,Baik,Rendah
+K09,Indrapuri,Aceh Besar,Lempung,6.3,2383,32.4,91,2.91,Baik,Tinggi
+K10,Kota Jantho,Aceh Besar,Pasir,6.8,1127,29.5,166,2.9,Baik,Sedang

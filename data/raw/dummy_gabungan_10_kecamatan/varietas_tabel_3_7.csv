@@ -1,0 +1,11 @@
+id_varietas,nama_varietas,komoditas,umur_panen_hari,potensi_hasil_ton_ha,ketahanan_hama,kebutuhan_air
+1,Ciherang,Padi,116,7,Tahan,Tinggi
+2,IR64,Padi,110,"6,5",Sedang,Tinggi
+3,Inpari-32,Padi,114-119,"6,0-6,9",Tahan,Tinggi
+4,Inpari-42,Padi,108-115,"7,0-9,5",Tahan,Sedang
+5,BISI-18,Jagung,100,"10,5",Tahan,Sedang
+6,NK-212,Jagung,95-100,9-11,Tahan,Sedang
+7,Pioneer P-27,Jagung,100-105,10-13,Tahan,Tinggi
+8,Anjasmoro,Kedelai,82-92,"2,0-3,2",Tahan,Sedang
+9,Grobogan,Kedelai,76-78,"2,5-3,4",Tahan,Rendah
+10,Argomulyo,Kedelai,85-90,"1,5-2,5",Tahan,Sedang
