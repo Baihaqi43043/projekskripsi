@@ -11,15 +11,20 @@ dengan perbaikan: label berlaku untuk SATU MUSIM TANAM, tidak berganti harian.
                    (tanpa if-else yang memilih varietas); varietas dengan skor tertinggi menjadi target_varietas.
                    Musim tanam: MT I = Okt-Mar (rendeng), MT II = Apr-Sep (gadu).
 
-Skor = 100 × s_air^0,30 × s_suhu^0,15 × s_ph^0,15 × s_hara^0,15 × s_drainase^0,10 × s_hama^0,10 × s_hasil^0,05
-            × s_pola^0,05 + noise
+Label dipilih dua tahap:
+  Tahap 1 (komoditas): skor_lahan = s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10
+                       x s_hama^0,10 x s_hasil^0,05 x s_pola^0,05; kelayakan komoditas = skor_lahan varietas terbaiknya.
+  Tahap 2 (varietas) : skor_var = s_air^0,30 x s_umur^0,30 x s_hama^0,10 x s_hasil^0,05 x s_adopsi^0,60
+  skor_kecocokan = 100 x kelayakan komoditas x skor_var / skor_var terbaik sekomoditas + noise (sd 2)
   s_air     kebutuhan air varietas vs rata-rata hujan bulanan musim itu (+30 mm/bulan irigasi untuk padi sawah)
   s_suhu    suhu optimum komoditas vs rata-rata suhu musim itu
   s_ph      pH optimum komoditas vs pH tanah
   s_hara    kecukupan N, P, K tanah terhadap kebutuhan komoditas
   s_drainase, s_hama  kondisi lahan vs komoditas & ketahanan hama varietas
-  s_hasil   potensi hasil relatif di dalam komoditasnya (pemecah seri antar-varietas sejenis)
+  s_hasil   potensi hasil relatif di dalam komoditasnya
   s_pola    pola tanam setempat: porsi luas panen komoditas di kabupaten itu (Distanbun Aceh, ATAP 2024)
+  s_umur    umur panen vs pola hujan: hujan cepat habis di akhir musim -> varietas genjah lebih cocok
+  s_adopsi  porsi adopsi varietas di kecamatan itu (sekitar angka provinsi, mis. Ciherang ~69% sawah irigasi)
 Semua angka optimum adalah ASUMSI dan wajib divalidasi pakar.
 
 Output (data/raw/dummy_gabungan_10_kecamatan/):
@@ -71,6 +76,9 @@ RISIKO = {"Rendah": 0.0, "Sedang": 1.0, "Tinggi": 2.0}
 TAHAN = {"Tahan": 1.0, "Sedang": 0.5}
 BOBOT = {"s_air": 0.30, "s_suhu": 0.15, "s_ph": 0.15, "s_hara": 0.15, "s_drainase": 0.10, "s_hama": 0.10, "s_hasil": 0.05,
          "s_pola": 0.05}
+# Tahap 2 (memilih varietas DI DALAM komoditas yang sama; tidak mengubah komoditas mana yang terbaik)
+# memakai bobotnya sendiri (faktor tanah/suhu/pola sama untuk semua varietas sekomoditas, jadi tidak ikut).
+BOBOT_VARIETAS = {"s_air": 0.30, "s_umur": 0.30, "s_hama": 0.10, "s_hasil": 0.05, "s_adopsi": 0.60}
 
 # Sawah di 10 kecamatan ini sebagian besar beririgasi: air irigasi (mm/bulan) ditambahkan ke hujan untuk padi saja.
 IRIGASI_PADI = 30.0
@@ -86,6 +94,18 @@ LUAS_PANEN_2024 = {
     "Aceh Besar": {"Padi": 34410.6, "Jagung": 1664.1, "Kedelai": 412.0},
 }
 POLA_HALUS = 0.10  # porsi minimum agar komoditas kecil tetap bisa terpilih bila kondisi musim sangat cocok
+
+# Adopsi varietas di Aceh (porsi di dalam komoditasnya). Data adopsi per kecamatan tidak tersedia, jadi ini
+# ASUMSI yang diarahkan sumber berikut:
+#   Padi   : survei BPTP Aceh - Ciherang menguasai ~69% sawah irigasi Aceh; IR64 varietas lama, mulai rentan;
+#            Inpari-32 dan Inpari-42 varietas baru anjuran (Inpari-32 lebih dulu dan lebih luas dipakai).
+#   Jagung : BISI-18 hibrida paling lama beredar dan jadi pembanding uji di Bireuen; Pioneer & NK menyusul.
+#   Kedelai: Anjasmoro varietas unggul paling luas dikembangkan (termasuk Aceh), lalu Grobogan, Argomulyo.
+# Setiap kecamatan mendapat porsi sendiri di sekitar angka ini (Dirichlet, tetap per kecamatan).
+ADOPSI = {"Ciherang": 0.45, "Inpari-32": 0.25, "IR64": 0.15, "Inpari-42": 0.15,
+          "BISI-18": 0.40, "Pioneer P-27": 0.35, "NK-212": 0.25,
+          "Anjasmoro": 0.50, "Grobogan": 0.30, "Argomulyo": 0.20}
+ADOPSI_KONSENTRASI = 2.0  # kecil = preferensi tiap kecamatan beragam (mis. ikut benih bantuan yang diterima)
 
 
 def _angka(teks: str) -> float:
@@ -109,6 +129,18 @@ def tanah_dummy() -> pd.DataFrame:
             "drainase": rng.choice(["Baik", "Rusak"], p=[0.7, 0.3]),
             "resiko_bencana_hama": rng.choice(["Rendah", "Sedang", "Tinggi"], p=[0.4, 0.4, 0.2]),
         })
+    return pd.DataFrame(rows)
+
+
+def adopsi_lokal() -> pd.DataFrame:
+    """Porsi adopsi tiap varietas di tiap kecamatan (dummy di sekitar ADOPSI, tetap per kecamatan)."""
+    rows = []
+    for lid, *_ in LOKASI:
+        rng = np.random.default_rng(int(hashlib.md5(("adopsi" + lid).encode()).hexdigest()[:8], 16))
+        for kom in ["Padi", "Jagung", "Kedelai"]:
+            nama = VARIETAS.loc[VARIETAS["komoditas"] == kom, "nama_varietas"].tolist()
+            porsi = rng.dirichlet([ADOPSI_KONSENTRASI * ADOPSI[n] for n in nama])
+            rows += [{"id_lokasi": lid, "nama_varietas": n, "porsi_adopsi": float(x)} for n, x in zip(nama, porsi)]
     return pd.DataFrame(rows)
 
 
@@ -142,9 +174,23 @@ def skor_musim(cuaca: pd.DataFrame, tanah: pd.DataFrame) -> pd.DataFrame:
         hari=("tanggal", "size"), hujan_total=("curah_hujan", "sum"), suhu_musim=("suhu_rata_rata", "mean"),
         n_bulan=("bulan", "nunique")).reset_index()
     musim["hujan_bulanan_musim"] = musim["hujan_total"] / musim["n_bulan"]
+    # kering_akhir: seberapa turun hujan di paruh akhir musim dibanding paruh awal (0 = stabil, 1 = kering total)
+    bln = cuaca.assign(bulan=pd.to_datetime(cuaca["tanggal"]).dt.to_period("M")).groupby(
+        ["id_lokasi", "musim_tanam", "bulan"])["curah_hujan"].sum().reset_index().sort_values("bulan")
+
+    def _kering(g):
+        h = g["curah_hujan"].to_numpy()
+        awal, akhir = h[: max(1, len(h) // 2)].mean(), h[len(h) // 2:].mean()
+        return float(np.clip(1 - akhir / max(awal, 1.0), 0, 1))
+    musim = musim.merge(bln.groupby(["id_lokasi", "musim_tanam"]).apply(_kering, include_groups=False)
+                        .rename("kering_akhir").reset_index(), on=["id_lokasi", "musim_tanam"])
     v = VARIETAS.assign(potensi=VARIETAS["potensi_hasil_ton_ha"].map(_angka))
     v["hasil_relatif"] = v["potensi"] / v.groupby("komoditas")["potensi"].transform("max")
+    v["umur"] = v["umur_panen_hari"].map(_angka)
+    umin, umax = v.groupby("komoditas")["umur"].transform("min"), v.groupby("komoditas")["umur"].transform("max")
+    v["umur_relatif"] = (v["umur"] - umin) / (umax - umin)   # 0 = paling genjah, 1 = paling dalam (per komoditas)
     df = musim.merge(tanah, on="id_lokasi").merge(v, how="cross")
+    df = df.merge(adopsi_lokal(), on=["id_lokasi", "nama_varietas"])
 
     air = np.array([AIR_OPT[k] for k in df["kebutuhan_air"]])
     suhu = np.array([SUHU_OPT[k] for k in df["komoditas"]])
@@ -164,16 +210,30 @@ def skor_musim(cuaca: pd.DataFrame, tanah: pd.DataFrame) -> pd.DataFrame:
     porsi = porsi.div(porsi.sum(axis=1), axis=0) + POLA_HALUS
     porsi = porsi.div(porsi.max(axis=1), axis=0)
     df["s_pola"] = [porsi.loc[k, c] for k, c in zip(df["kabupaten"], df["komoditas"])]
-    skor = 100.0 * np.prod([df[k] ** w for k, w in BOBOT.items()], axis=0)
+    df["s_adopsi"] = df["porsi_adopsi"] / df.groupby(["id_lokasi", "musim_tanam", "komoditas"])[
+        "porsi_adopsi"].transform("max")
+    # musim yang hujannya cepat habis cocok untuk varietas genjah; musim yang stabil cocok untuk umur dalam
+    df["s_umur"] = gauss(df["umur_relatif"], 1 - df["kering_akhir"], 0.6)
+    # Tahap 1: skor kelayakan komoditas = skor varietas terbaiknya berdasarkan faktor lahan & cuaca.
+    # Tahap 2: di dalam komoditas, varietas diurutkan ulang dengan menambah adopsi & kecocokan umur panen.
+    # Varietas teratas tiap komoditas tetap mendapat skor kelayakan komoditasnya, sehingga sebaran komoditas
+    # (padi dominan, sesuai luas panen) tidak berubah oleh faktor tahap 2.
+    kunci = ["id_lokasi", "musim_tanam", "komoditas"]
+    skor_lahan = pd.Series(np.prod([df[k] ** w for k, w in BOBOT.items()], axis=0), index=df.index)
+    skor_var = pd.Series(np.prod([df[k] ** w for k, w in BOBOT_VARIETAS.items()], axis=0), index=df.index)
+    skor = 100.0 * skor_lahan.groupby([df[k] for k in kunci]).transform("max") * (
+        skor_var / skor_var.groupby([df[k] for k in kunci]).transform("max"))
     df["skor_kecocokan"] = np.clip(skor + rng.normal(0, 2.0, len(df)), 0, 100).round(2)
     df["peringkat"] = df.groupby(["id_lokasi", "musim_tanam"])["skor_kecocokan"].rank(
         ascending=False, method="first").astype(int)
-    kolom = ["id_lokasi", "kecamatan", "musim_tanam", "hari", "hujan_bulanan_musim", "suhu_musim", "id_varietas",
+    kolom = ["id_lokasi", "kecamatan", "musim_tanam", "hari", "hujan_bulanan_musim", "suhu_musim", "kering_akhir",
+             "id_varietas",
              "nama_varietas", "komoditas", "kebutuhan_air", "ketahanan_hama", "s_air", "s_suhu", "s_ph", "s_hara",
-             "s_drainase", "s_hama", "s_hasil", "s_pola", "skor_kecocokan", "peringkat"]
+             "s_drainase", "s_hama", "s_hasil", "s_pola", "s_adopsi", "s_umur", "skor_kecocokan", "peringkat"]
     out = df[kolom].copy()
-    out[["hujan_bulanan_musim", "suhu_musim"]] = out[["hujan_bulanan_musim", "suhu_musim"]].round(2)
-    s_kol = [k for k in BOBOT]
+    out[["hujan_bulanan_musim", "suhu_musim", "kering_akhir"]] = out[
+        ["hujan_bulanan_musim", "suhu_musim", "kering_akhir"]].round(2)
+    s_kol = list(dict.fromkeys([*BOBOT, *BOBOT_VARIETAS]))
     out[s_kol] = out[s_kol].round(4)
     return out.sort_values(["id_lokasi", "musim_tanam", "peringkat"]).reset_index(drop=True)
 

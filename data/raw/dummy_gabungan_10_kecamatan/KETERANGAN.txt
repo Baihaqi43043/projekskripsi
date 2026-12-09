@@ -23,10 +23,16 @@ Tanah      tekstur_tanah (Pasir/Lanau/Lempung), ph_tanah (0-14), nitrogen_mg_kg,
            elevasi_mdpl (ketinggian grid ERA5-Land), resiko_bencana_hama (Rendah/Sedang/Tinggi)
 Label      musim_tanam (MT I = Okt-Mar, MT II = Apr-Sep), target_komoditas, target_varietas
 
-CARA LABEL DIBUAT
-Untuk setiap kecamatan dan musim tanam, ke-10 varietas diberi skor:
-  skor = 100 x s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10 x s_hama^0,10 x s_hasil^0,05
-             x s_pola^0,05 + noise (sd 2)
+CARA LABEL DIBUAT (dua tahap, untuk setiap kecamatan dan musim tanam)
+Tahap 1 - memilih komoditas (padi / jagung / kedelai):
+  skor_lahan = s_air^0,30 x s_suhu^0,15 x s_ph^0,15 x s_hara^0,15 x s_drainase^0,10 x s_hama^0,10 x s_hasil^0,05
+               x s_pola^0,05;  kelayakan komoditas = skor_lahan varietas terbaiknya
+Tahap 2 - memilih varietas di dalam komoditas:
+  skor_var   = s_air^0,30 x s_umur^0,30 x s_hama^0,10 x s_hasil^0,05 x s_adopsi^0,60
+skor_kecocokan = 100 x kelayakan komoditas x (skor_var / skor_var terbaik sekomoditas) + noise (sd 2)
+Varietas dengan skor_kecocokan tertinggi = target_varietas, berlaku untuk SEMUA hari di musim itu.
+(Berbeda dengan DatasetVarietas.csv yang labelnya bisa berganti setiap beberapa hari.)
+
   s_air      kebutuhan air (Tinggi 230 / Sedang 160 / Rendah 110 mm per bulan) vs rata-rata hujan bulanan musim itu;
              padi sawah mendapat tambahan irigasi 30 mm/bulan
   s_suhu     suhu optimum komoditas vs rata-rata suhu musim itu
@@ -45,18 +51,32 @@ Untuk setiap kecamatan dan musim tanam, ke-10 varietas diberi skor:
                Pidie Jaya    15.205   2.285     106     86%
                Aceh Besar    34.411   1.664     412     94%
                Prov. Aceh   301.195  58.923   5.049     82%  (jagung 16%, kedelai 1,4%)
-Varietas dengan skor tertinggi = target_varietas, dan berlaku untuk SEMUA hari di musim itu.
-(Berbeda dengan DatasetVarietas.csv yang labelnya bisa berganti setiap beberapa hari.)
+  s_umur     umur panen relatif (0 = paling genjah, 1 = paling dalam di komoditasnya) dibanding pola hujan:
+             kering_akhir = seberapa turun hujan paruh akhir musim dibanding paruh awal. Hujan cepat habis -> varietas
+             genjah (IR64, NK-212, Grobogan) lebih cocok; hujan stabil -> umur dalam (Inpari-32, Ciherang, P-27).
+  s_adopsi   porsi adopsi varietas di kecamatan itu, dibagi porsi terbesar sekomoditas. Porsi provinsi (ASUMSI):
+               Padi    Ciherang 45%, Inpari-32 25%, IR64 15%, Inpari-42 15%
+               Jagung  BISI-18 40%, Pioneer P-27 35%, NK-212 25%
+               Kedelai Anjasmoro 50%, Grobogan 30%, Argomulyo 20%
+             Tiap kecamatan mendapat porsi sendiri dari Dirichlet(2 x porsi provinsi), tetap per kecamatan, karena
+             di lapangan pilihan varietas sangat lokal (ikut kebiasaan dan benih bantuan yang diterima).
+             Dasar: survei BPTP Aceh (Ciherang ~69% sawah irigasi Aceh; IR64 varietas lama yang mulai rentan);
+             BISI-18 hibrida lama yang dipakai sebagai pembanding uji jagung di Bireuen; Anjasmoro varietas kedelai
+             yang paling luas dikembangkan termasuk di Aceh, disusul Grobogan dan Argomulyo. Data adopsi per
+             kecamatan tidak tersedia, jadi angka ini perlu dicek ke Distanbun / BPTP Aceh.
 
 SEBARAN LABEL (210 kecamatan-musim)
-Komoditas: Padi 172 (82%), Jagung 23 (11%), Kedelai 15 (7%) - padi dominan seperti kenyataan di Aceh.
-           Kedelai sengaja sedikit lebih banyak dari kenyataan (1-3%) agar ketiga varietas kedelai tetap punya contoh.
-Musim    : MT I  padi 87, jagung 20, kedelai 3;  MT II padi 85, jagung 3, kedelai 12.
-Varietas : Inpari-42 110, Inpari-32 26, Ciherang 21, Pioneer P-27 19, IR64 15, Grobogan 12, NK-212 3, Anjasmoro 2,
-           Argomulyo 1, BISI-18 1. Inpari-42 dominan karena potensi hasil tertinggi dan kebutuhan air "Sedang".
-Per kabupaten, palawija paling banyak di Aceh Besar (21 dari 42, terutama Kota Jantho: tanah dummy berpasir pH 6,8),
-padahal data riil Aceh Besar 94% padi dan Bireuen paling banyak jagung. Ini akibat tanah dummy; akan berubah
-bila tanah diganti data riil.
+Komoditas: Padi 166 (79%), Jagung 26 (12%), Kedelai 18 (9%) - padi dominan seperti kenyataan di Aceh.
+           Kedelai sengaja lebih banyak dari kenyataan (1-3%) agar ketiga varietas kedelai tetap punya contoh.
+Varietas : Padi    Ciherang 119 (72% dari padi), IR64 21, Inpari-32 15, Inpari-42 11
+           Jagung  Pioneer P-27 14, BISI-18 10, NK-212 2
+           Kedelai Anjasmoro 9, Argomulyo 6, Grobogan 3
+Semua 10 varietas Tabel 3.7 muncul. NK-212 dan Grobogan paling sedikit (2-3 musim) karena atributnya di Tabel 3.7
+hampir sama dengan BISI-18 / kalah dari Anjasmoro; untuk model, kelas sekecil ini perlu class_weight atau
+dievaluasi dengan Top-K.
+Per kecamatan: beberapa kecamatan hampir seluruhnya Ciherang (Peusangan, Peureulak Timur, Samalanga), Meureudu
+didominasi Inpari-32, Dewantara campuran Ciherang-IR64. Palawija paling banyak di Kota Jantho (tanah dummy berpasir,
+pH 6,8), padahal data riil Aceh Besar 94% padi dan Bireuen paling banyak jagung; ini akibat tanah dummy.
 
 CATATAN PEMAKAIAN
 - Label ditentukan oleh cuaca SELAMA musim itu. Untuk model peramalan (mis. Hybrid LSTM-RF), masukan model harus
