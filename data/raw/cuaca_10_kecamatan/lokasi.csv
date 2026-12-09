@@ -1,0 +1,11 @@
+id_lokasi,kecamatan,kabupaten,lintang,bujur,catatan
+K01,Lhoksukon,Aceh Utara,5.0284,97.3408,
+K02,Dewantara,Aceh Utara,5.2354,97.0181,
+K03,Peureulak Timur,Aceh Timur,4.7307,97.8903,
+K04,Darul Aman,Aceh Timur,4.9683,97.6978,ibu kota kecamatan: Idi Cut
+K05,Peusangan,Bireuen,5.196,96.7778,
+K06,Samalanga,Bireuen,5.0858,96.376,
+K07,Bandar Baru,Pidie Jaya,5.189,96.0852,
+K08,Meureudu,Pidie Jaya,5.2265,96.2424,titik KUA Kecamatan Meureudu (batas kecamatan tidak ada di OSM)
+K09,Indrapuri,Aceh Besar,5.4173,95.449,
+K10,Kota Jantho,Aceh Besar,5.1877,95.7155,

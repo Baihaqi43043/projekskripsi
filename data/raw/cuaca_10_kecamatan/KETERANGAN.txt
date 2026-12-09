@@ -1,0 +1,38 @@
+DATA CUACA 10 KECAMATAN, 5 KABUPATEN DI ACEH (2016-2025)
+Dibuat oleh: python -m pipelines.data.fetch_cuaca_kecamatan (9 Des 2026)
+
+SUMBER
+- Cuaca   : NASA POWER Daily API (community AG), estimasi satelit/reanalisis, bukan stasiun BMKG.
+            Bulanan = agregasi harian: curah hujan dijumlah, variabel lain dirata-rata.
+- Koordinat: titik tengah batas kecamatan dari OpenStreetMap (Nominatim).
+            Meureudu memakai titik KUA Kecamatan Meureudu karena batas kecamatannya tidak ada di OSM.
+            "Idi Cut" = Kecamatan Darul Aman (ibu kotanya Idi Cut).
+
+FILE
+- lokasi.csv              10 baris: id_lokasi, kecamatan, kabupaten, lintang, bujur, catatan
+- agroklimat_bulanan.csv  1.200 baris = 10 lokasi x 120 bulan (Jan 2016 - Des 2025)
+- agroklimat_harian.csv   36.530 baris = 10 lokasi x 3.653 hari
+
+LOKASI
+K01 Lhoksukon (Aceh Utara)        K06 Samalanga (Bireuen)
+K02 Dewantara (Aceh Utara)        K07 Bandar Baru (Pidie Jaya)
+K03 Peureulak Timur (Aceh Timur)  K08 Meureudu (Pidie Jaya)
+K04 Darul Aman (Aceh Timur)       K09 Indrapuri (Aceh Besar)
+K05 Peusangan (Bireuen)           K10 Kota Jantho (Aceh Besar)
+
+KOLOM BULANAN
+id_lokasi, tahun, bulan,
+curah_hujan (mm/bulan), suhu_rata_rata, suhu_maksimal, suhu_minimum (°C),
+kelembaban_rata_rata (%), lama_penyinaran (MJ/m2/hari = RADIASI matahari, bukan jam/hari)
+
+CATATAN KUALITAS
+- Grid NASA POWER kasar (±0,5°), sehingga 10 kecamatan hanya punya 6 seri iklim unik:
+    K02 Dewantara = K05 Peusangan
+    K01 Lhoksukon = K04 Darul Aman
+    K06 Samalanga = K07 Bandar Baru = K08 Meureudu
+    K03, K09, K10 masing-masing unik
+  (radiasi matahari memakai grid lain yang lebih kasar lagi)
+- Kotak grid Samalanga/Bandar Baru/Meureudu (rata-rata 22,9 °C) dan Dewantara/Peusangan (24,3 °C) ikut mencakup
+  dataran tinggi di selatannya, sehingga suhunya lebih rendah daripada kondisi pesisir/sawah sebenarnya.
+- K01 dan K02 identik dengan L001 dan L004 di data lama untuk 2020-2025 (selisih 0).
+- Untuk data yang lebih mewakili tiap kecamatan: stasiun BMKG, CHIRPS (hujan, ±5 km), ERA5-Land (suhu/kelembaban, ±9 km).
