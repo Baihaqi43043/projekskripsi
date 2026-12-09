@@ -11,7 +11,8 @@ Alur:
    (+ hujan tiap blok).
 3. RF dengan fitur E17 (cuaca 90 hari sebelum + tanah + musim) DITAMBAH parameter musim dari:
      a. tidak ada (RF dasar)       b. klimatologi       c. LSTM (Hybrid)       d. cuaca aktual (batas atas, bocor)
-   serta varian ringkas b/c yang hanya menambah 2 parameter (hujan bulanan musim, kering_akhir).
+   serta varian b/c dengan 5 ringkasan musim saja (hujan bulanan, suhu, kelembaban, penyinaran, kering_akhir;
+   tanpa hujan per blok 30 hari) dan varian ringkas 2 parameter (hujan bulanan musim, kering_akhir).
    Tuning di validasi, dilatih ulang di train+val, 5 seed; test utama + evaluasi berjalan 2020-2025.
    Musim MT II 2016 dan MT I 2016/2017 tidak dipakai (belum ada 1 tahun riwayat untuk klimatologi/LSTM).
 
@@ -138,6 +139,9 @@ def main() -> None:
     ringkas = ["hujan_bulanan_musim", "kering_akhir"]
     X_lstm2 = pd.concat([X, m[[f"lstm_{c}" for c in ringkas]]], axis=1)
     X_klim2 = pd.concat([X, m[[f"klim_{c}" for c in ringkas]]], axis=1)
+    # varian 5 ringkasan musim (tanpa hujan per blok 30 hari)
+    X_lstm5 = pd.concat([X, m[[f"lstm_{c}" for c in AGG]]], axis=1)
+    X_klim5 = pd.concat([X, m[[f"klim_{c}" for c in AGG]]], axis=1)
 
     # kualitas prakiraan parameter musim (semua musim, pseudo-real-time)
     akt = aktual.rename(columns={"a_hujan_bulanan": "hujan_bulanan_musim", "a_suhu": "suhu_musim",
@@ -156,6 +160,8 @@ def main() -> None:
         "RF dasar (= E17: cuaca 90 hari + tanah + musim)": prediktor_rf(X, m),
         "RF + parameter musim klimatologi": prediktor_rf(X_klim, m),
         "Hybrid: RF + parameter musim prakiraan LSTM": prediktor_rf(X_lstm, m, catat),
+        "RF + klimatologi 5 ringkasan musim": prediktor_rf(X_klim5, m),
+        "Hybrid 5: RF + LSTM 5 ringkasan musim": prediktor_rf(X_lstm5, m),
         "RF + klimatologi ringkas (hujan, kering_akhir)": prediktor_rf(X_klim2, m),
         "Hybrid ringkas: RF + LSTM (hujan, kering_akhir)": prediktor_rf(X_lstm2, m),
         "Batas atas: RF + cuaca AKTUAL musim (bocor)": prediktor_rf(X_aktual, m),

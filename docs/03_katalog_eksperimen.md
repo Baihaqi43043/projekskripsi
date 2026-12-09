@@ -32,7 +32,7 @@ mutlak, "normal" = tanpa bulan tanam yang masa tanamnya kena hujan ekstrem Novem
 | [E15](#e15) | LSTM prediksi cuaca, 10 kecamatan | E | Aktif | LSTM anomali ≈ klimatologi; cuaca 1 musim ke depan sulit dikalahkan rata-rata kalender |
 | [E16](#e16) | LSTM prediksi varietas, 10 kecamatan | E | Aktif | Acc 72% (berjalan), sedikit di bawah tebakan "kebiasaan kecamatan" 73% |
 | [E17](#e17) | RF prediksi varietas, 10 kecamatan | E | Aktif | Acc 74%, Top-3 93%; batas atas dengan cuaca sempurna hanya 77% |
-| [E18](#e18) | Hybrid: prakiraan cuaca LSTM → RF | E | Aktif | Versi ringkas (2 parameter) 74,8% ≈ batas atas; tapi klimatologi sama baiknya |
+| [E18](#e18) | Hybrid: prakiraan cuaca LSTM → RF | E | Aktif | Ringkas 2 parameter 74,8% ≈ batas atas; 5 parameter 72,8%; klimatologi sama/lebih baik |
 
 Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = cuaca harian Rahmat
 (`pipelines/cuaca_harian/`), **C** = klasifikasi sesuai proposal (`pipelines/klasifikasi_proposal/`),
@@ -367,14 +367,19 @@ Jalur: **A** = pipeline lama (label if-else, `pipelines/arsip_lama/`), **B** = c
   | RF dasar (fitur E17) | 0,738 | 0,355 | 0,684 | 0,913 |
   | RF + klimatologi (11 parameter) | 0,713 | 0,369 | 0,681 | 0,912 |
   | Hybrid: RF + LSTM (11 parameter) | 0,708 | 0,323 | 0,669 | 0,910 |
+  | RF + klimatologi 5 ringkasan musim | 0,748 | **0,449** | **0,713** | 0,912 |
+  | Hybrid 5: RF + LSTM 5 ringkasan musim | 0,728 | 0,363 | 0,677 | 0,917 |
   | RF + klimatologi ringkas (2 parameter) | **0,752** | 0,420 | 0,701 | 0,913 |
   | **Hybrid ringkas: RF + LSTM (2 parameter)** | 0,748 | **0,434** | **0,707** | 0,917 |
   | Batas atas: RF + cuaca aktual musim | 0,753 | 0,386 | 0,697 | 0,923 |
 
-  Test utama (n = 20): Hybrid ringkas Acc 0,85, F1 (m) 0,698, Top-3 1,00; RF dasar 0,84 / 0,584 / 0,98.
+  Test utama (n = 20): Hybrid 5 Acc 0,86 / F1 (m) 0,586; Hybrid ringkas 0,85 / 0,698; RF dasar 0,84 / 0,584.
+  Di test utama Hybrid 5 tertinggi, tapi di evaluasi berjalan (6× lebih banyak sampel) ia di bawah RF dasar.
 - **Kesimpulan:** menambah 11 parameter prakiraan justru menurunkan akurasi (terlalu banyak fitur
   berisik untuk ±150 sampel). Versi ringkas (hujan musim + kering_akhir) menaikkan RF ±1 poin Acc dan ±8 poin
-  F1 macro, hampir menyamai batas atas. Namun klimatologi ringkas memberi hasil yang sama, jadi keuntungan itu
+  F1 macro, hampir menyamai batas atas. Versi 5 ringkasan musim (tanpa hujan per blok) turun lagi ke 72,8%:
+  kelembaban & penyinaran adalah parameter yang paling meleset diramal LSTM (lebih buruk dari klimatologi) dan
+  tidak dipakai rumus label, sehingga hanya menambah noise; versi klimatologinya 74,8%. Namun klimatologi ringkas memberi hasil yang sama, jadi keuntungan itu
   datang dari memberi tahu RF "musim seperti apa yang biasanya terjadi", bukan dari kemampuan LSTM meramal.
   Selisih 1 poin ≈ 1 dari 120 sampel, belum bermakna secara statistik.
 - **Folder:** `results/eksperimen/E18_hybrid_lstm_rf/`
