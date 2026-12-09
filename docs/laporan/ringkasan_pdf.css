@@ -1,0 +1,49 @@
+@page {
+  size: A4;
+  margin: 20mm 19mm 20mm 19mm;
+  @bottom-left { content: "Ringkasan hasil penelitian · Hybrid LSTM–RF · 10 kecamatan Aceh"; font: 7.5pt "IBM Plex Sans", sans-serif; color: #8a8f87; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "IBM Plex Mono", monospace; color: #8a8f87; }
+}
+@page :first { @bottom-left { content: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #1d2520; font: 9.6pt/1.5 "IBM Plex Sans", "Segoe UI", sans-serif; }
+b { font-weight: 600; }
+.mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88em; }
+
+.cover { border-bottom: 1.5pt solid #1d2520; padding-bottom: 12pt; margin-bottom: 16pt; }
+.kicker { font: 500 7.5pt "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #2d5b3f; margin: 0 0 8pt; }
+h1 { font: 500 22pt/1.15 "Newsreader", Georgia, serif; letter-spacing: -.01em; margin: 0 0 10pt; max-width: 30ch; }
+.cover .meta { font-size: 8.5pt; color: #5b625c; margin: 0; }
+
+h2 { font: 500 13.5pt/1.25 "Newsreader", Georgia, serif; margin: 18pt 0 6pt; break-after: avoid; display: flex; gap: 8pt; align-items: baseline; }
+h2 .no { font: 500 8pt "IBM Plex Mono", monospace; color: #2d5b3f; border: .6pt solid #2d5b3f; border-radius: 1.5pt; padding: 0 3pt; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
+li { margin-bottom: 4pt; }
+
+.pokok { background: #f4f1ea; border-left: 2.5pt solid #2d5b3f; padding: 10pt 14pt 6pt; break-inside: avoid; }
+.pokok h2 { margin-top: 0; }
+.pokok li { margin-bottom: 5pt; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin: 6pt 0 2pt; break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: #5b625c; font-size: 7.6pt; border-bottom: .8pt solid #1d2520; padding: 4pt 5pt; }
+td { padding: 3.6pt 5pt; border-bottom: .5pt solid #e4ded1; vertical-align: top; }
+.num { text-align: right; font-family: "IBM Plex Mono", Consolas, monospace; font-variant-numeric: tabular-nums; font-size: 8pt; }
+tr.sorot td { background: #e3ebe2; font-weight: 600; }
+tr.redup td { color: #8a8f87; font-style: italic; }
+td .u { color: #8a8f87; font-size: 7.2pt; }
+.cap { font-size: 7.8pt; color: #5b625c; margin: 2pt 0 10pt; }
+
+figure { margin: 8pt 0 10pt; break-inside: avoid; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 7.8pt; color: #5b625c; margin-top: 3pt; }
+
+section { break-inside: auto; }
+.lampiran { border-top: .6pt solid #ddd6c8; margin-top: 14pt; }
+table.kode td:first-child { width: 22%; color: #5b625c; }
+table.kode td.mono { font-size: 7.4pt; }
+th.num { font-family: inherit; font-size: 7.6pt; }
+.pokok + section { break-before: page; }
+.lampiran table { margin-bottom: 8pt; }
