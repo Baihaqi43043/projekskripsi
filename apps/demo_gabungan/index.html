@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varietas Aceh — demo model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="/cuaca">
+      <span class="brand-name">Varietas Aceh</span>
+      <span class="brand-sub">Demo model · 10 kecamatan · data harian 2016–2025</span>
+    </a>
+    <nav class="tabs" aria-label="Halaman">
+      <a href="/cuaca" data-page="cuaca"><span class="no">01</span>Prakiraan cuaca</a>
+      <a href="/lstm" data-page="lstm"><span class="no">02</span>LSTM varietas</a>
+      <a href="/rf" data-page="rf"><span class="no">03</span>Random Forest</a>
+      <a href="/hybrid" data-page="hybrid"><span class="no">04</span>LSTM + RF</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <p class="kicker" id="kicker"></p>
+      <h1 id="judul"></h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <ol class="steps" id="langkah"></ol>
+  </section>
+
+  <section class="workspace">
+    <aside class="controls" id="kontrol" aria-label="Pilihan"></aside>
+    <div class="results" id="hasil">
+      <p class="placeholder">Memuat data…</p>
+    </div>
+  </section>
+
+  <section class="trust" id="kepercayaan"></section>
+</main>
+
+<footer class="wrap foot">
+  <p>Prototipe penelitian. Cuaca berasal dari data satelit/reanalisis (CHIRPS, ERA5-Land, ERA5); data tanah dan label
+  varietas masih <strong>dummy</strong> yang dibuat dari rumus kecocokan, sehingga angka di sini belum boleh dibaca
+  sebagai rekomendasi tanam sungguhan.</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

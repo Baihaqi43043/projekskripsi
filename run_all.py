@@ -58,6 +58,7 @@ LANGKAH = [
     ("E16", "LSTM prediksi varietas 10 kecamatan", SEMUA, "pipelines.gabungan.e16_lstm_varietas", []),
     ("E17", "RF prediksi varietas 10 kecamatan", SEMUA, "pipelines.gabungan.e17_rf_varietas", []),
     ("E18", "Hybrid prakiraan LSTM + RF 10 kecamatan", SEMUA, "pipelines.gabungan.e18_hybrid_lstm_rf", ["--ulang"]),
+    ("DATA", "Model web demo E15-E18", SEMUA, "pipelines.gabungan.buat_bundle_demo", []),
 ]
 
 # nama folder di results/eksperimen/ untuk tiap kode

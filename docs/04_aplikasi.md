@@ -38,3 +38,28 @@ Prasyarat: `models/best_lstm_weather.pth` (dari notebook Colab Rahmat atau
 
 Menampilkan prediksi 1 hari ke depan untuk tahun 2025 (5 lokasi) dibandingkan nilai aktual. Catatan: nilai aktual
 di dashboard masih dipotong (winsorizing) sebelum dihitung metriknya; lihat E01 & E02.
+
+## 3. Demo 4 model, dataset gabungan 10 kecamatan (E15–E18)
+
+```bash
+python -m pipelines.gabungan.buat_bundle_demo   # sekali, sesudah E15 dan E18 (±1,5 menit)
+python -m apps.app_demo_gabungan                # buka http://127.0.0.1:8002
+```
+
+| Halaman | Model | Isi |
+|---|---|---|
+| `/cuaca` (01) | E15 LSTM anomali (`models/e15_anomali.pt`) | Pilih kecamatan & tanggal; ramalan 6 × 30 hari untuk 6 parameter vs klimatologi vs aktual, grafik 90 hari masukan, ringkasan musim, tabel MAE uji |
+| `/lstm` (02) | E16 LSTM klasifikasi (`models/demo_gabungan/lstm_e16.pt`) | Pilih kecamatan & musim tanam; Top-3 + peluang 10 varietas, dibandingkan dengan label dataset |
+| `/rf` (03) | E17 Random Forest (`rf_e17.joblib`) | Sama, dari ringkasan cuaca 90 hari + tanah |
+| `/hybrid` (04) | E18 RF + 2 atau 5 parameter ramalan LSTM (`rf_e18_2/5.joblib`) | Sama + tabel ramalan musim LSTM vs klimatologi vs aktual |
+
+- Model varietas demo dilatih dengan musim sampai MT II 2024. Halaman memberi tanda **data latih** (model pernah
+  melihat), **data uji** (MT I 2024/2025, MT II 2025) atau **musim berjalan** (MT I 2025/2026; label dataset baru
+  dihitung dari Okt–Des 2025).
+- Kondisi lahan bisa diubah manual di panel kiri (halaman 02–04).
+- Bagian "Seberapa bisa dipercaya?" membaca metrik evaluasi berjalan terbaru dari `results/eksperimen/E15–E18`.
+- Prakiraan musim untuk Hybrid: `data/processed/gabungan/prakiraan_demo.csv` (pseudo-real-time E18 + 1 Okt 2025).
+
+Kode: `apps/app_demo_gabungan.py` (server & API), `apps/demo_gabungan/` (HTML/CSS/JS), `src/app/gabungan_inference.py`
+(logika prediksi). API: `GET /api/meta`, `GET /api/cuaca?lokasi=K01&tanggal=2025-04-01`,
+`POST /api/varietas {model: lstm|rf|hybrid, id_lokasi, musim_tanam, varian?: "2"|"5", tanah?}`.
