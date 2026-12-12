@@ -8,7 +8,7 @@ __pycache__/
 # Yang di-ignore hanya turunan yang bisa dibuat ulang dari script:
 data/processed/
 
-# Bobot model (dibagikan lewat Google Drive / rilis, bukan Git)
-/models/
+# Bobot model IKUT di-commit (models/) agar demo langsung jalan setelah git pull.
+# Pengecualian data/processed/: prakiraan_demo.csv ditambahkan paksa (git add -f) karena dibutuhkan demo.
 mlruns/
 .cache/

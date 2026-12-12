@@ -1,0 +1,17 @@
+{
+  "dibuat": "2026-12-09T18:27:43",
+  "musim_latih_terakhir": "MT II 2024 (mulai <= 2024-04-01)",
+  "musim_baru": [
+    "MT I 2024/2025",
+    "MT I 2025/2026",
+    "MT II 2025"
+  ],
+  "param_rf_e17": {
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": null
+  },
+  "epoch_lstm_e16": 6,
+  "durasi_detik": 85.3
+}
